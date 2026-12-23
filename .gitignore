@@ -1,0 +1,14 @@
+# chave de assinatura e senha: nunca envie
+chave-privada/
+*.jks
+*.keystore
+senha*.txt
+entrega/
+
+.cache/
+android/assets/
+node_modules/
+__pycache__/
+
+# aplicativos prontos vão na aba Releases
+*.apk
