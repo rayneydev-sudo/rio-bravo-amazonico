@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rayneydev-sudo.github.io/rio-bravo-amazonico/sitemap.xml

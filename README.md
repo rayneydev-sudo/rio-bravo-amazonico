@@ -27,10 +27,15 @@ Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e l
 
 | Onde | Como |
 |---|---|
+| Navegador (online) | [Jogue Rio Bravo Amazônico](https://rayneydev-sudo.github.io/rio-bravo-amazonico/) |
 | Android 7.0 ou mais novo | Baixe o APK na aba **Releases** e instale |
 | Navegador | Baixe `rio-bravo-amazonico-realista.html` e abra o arquivo |
 
 **Controles:** arraste o dedo para guiar o barco e use a alavanca para controlar a velocidade. No computador, use as setas ou as teclas A e D.
+
+### Publicar e aparecer em pesquisas
+
+O workflow do GitHub Pages publica automaticamente as atualizações de `main` em [rayneydev-sudo.github.io/rio-bravo-amazonico](https://rayneydev-sudo.github.io/rio-bravo-amazonico/). Na primeira publicação, confirme em **Settings → Pages** que **GitHub Actions** é a origem e execute **Publish game to GitHub Pages** na aba **Actions**, se necessário. Depois que o site estiver no ar, envie `https://rayneydev-sudo.github.io/rio-bravo-amazonico/sitemap.xml` ao Google Search Console para solicitar o rastreamento. A inclusão nos resultados e o prazo de indexação são decididos pelo mecanismo de busca.
 
 ## 🛠️ Como compilar
 
