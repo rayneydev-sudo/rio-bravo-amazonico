@@ -1,4 +1,4 @@
-# 🚢 Rio Bravo Amazônico
+# 🚢 Rio Bravo Amazônico v1.0
 
 **Versão 1.0** · Jogo 3D de navegação fluvial pelo Baixo Amazonas, feito para celular.
 
