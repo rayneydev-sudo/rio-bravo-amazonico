@@ -1,6 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.riobravo.jogo" android:versionCode="52" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.riobravo.jogo" android:versionCode="54" android:versionName="1.5">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="Rio Bravo Amazônico" android:icon="@mipmap/icone" android:hardwareAccelerated="true" android:allowBackup="true">
     <activity android:name=".Principal" android:exported="true" android:screenOrientation="portrait"
         android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">

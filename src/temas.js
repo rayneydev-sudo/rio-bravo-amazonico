@@ -10,7 +10,7 @@ export const TEMAS={
  zumbi:{letra:"'Creepster'",nome:'Noite dos Mortos-Vivos',ic:'🧟',desc:'Mata morta, caixões no rio, zumbis no porto e lua doente.',premio:'🧠',coisas:'cérebros',
   ceu:['.13,.22,.07','.06,.11,.09','.01,.025,.035','.20,.30,.12'],nevoa:0x34482c,sol:0x8fc27a,agua:0x14220e,hemi:[0x9fc0a0,0x1c2414,1.45],luz:[0xbfe0b0,1.9],
   veg:[.62,.72,.48],chao:[.55,.55,.42],copa:14,couro:0x6d7a4a,boto:[0x6f8a55,0x55704a,0x8a9a70],ave:[0x14140f,0x1d1d16],vaga:0x8dff5a,fogo:[0x7dff5a,0xc8ff9a,0xb060ff],
-  lixo:['🪦','🧟','💀','🦇'],ola:'CUIDADO! MORTOS-VIVOS',chegada:'🧟 Os mortos-vivos vieram receber o seu barco!'},
+  lixo:['🪦','🧟','💀','🦇'],ola:'REFÚGIO DOS SOBREVIVENTES',chegada:'🧟 A resistência espera no porto. Silêncio: eles estão ouvindo.'},
  halloween:{letra:"'Creepster'",nome:'Halloween',ic:'🎃',desc:'Outono assombrado, barcos fantasmas, abóboras, bruxas e morcegos.',premio:'🎃',coisas:'abóboras',
   ceu:['.90,.33,.02','.30,.07,.30','.04,.01,.12','.55,.14,.45'],nevoa:0x5a2a58,sol:0xff9a3a,agua:0x1c0a2e,hemi:[0xc8a0ff,0x2a1408,1.6],luz:[0xffb060,2.4],
   veg:[1.9,.78,.22],veg2:[.95,.42,1.25],chao:[1,.62,.5],copa:55,boto:[0xf4f4ff,0xd8d0ff,0xffffff],ave:[0x1a0f24,0x2a1038],vaga:0xff9a1e,fogo:[0xff7a10,0xb050ff,0x70ff40],
@@ -18,7 +18,7 @@ export const TEMAS={
  macacos:{letra:"'Rye'",nome:'Reino dos Macacos',ic:'🦍',desc:'Macacos mandam no rio: ruínas, gorilas, bananas e um planeta no céu.',premio:'🍌',coisas:'bananas',
   ceu:['.93,.62,.24','.55,.45,.30','.07,.22,.30','.98,.74,.42'],nevoa:0xb89a5a,sol:0xffd27a,agua:0x2c3a16,hemi:[0xffe8b0,0x33401a,1.75],luz:[0xffd080,3.4],
   veg:[1.18,1.06,.5],chao:[1.15,.92,.6],copa:95,boto:[0x8a7a5a,0x6e6248,0xa08c60],ave:null,vaga:0xffe27a,fogo:[0xffc21e,0xff6a1e,0x9ad13a],
-  lixo:['🌴','🦍','🍌','🪐'],ola:'REINO DOS MACACOS',chegada:'🐎 A guarda a cavalo cerca o porto!'},
+  lixo:['🌴','🦍','🍌','🪐'],ola:'CIDADE TOMADA — SILÊNCIO',chegada:'🦍 A guarda dos macacos cerca as ruínas do porto!'},
  natal:{letra:"'Berkshire Swash'",nome:'Natal na Amazônia',ic:'🎄',desc:'Papai Noel ribeirinho: presentes pelo rio, luzes, renas e neve mágica.',premio:'🎁',coisas:'presentes',
   ceu:['.55,.22,.20','.12,.14,.34','.02,.05,.18','.80,.38,.22'],nevoa:0x4a4a74,sol:0xffd9a0,agua:0x0c1c34,hemi:[0xc4d4ff,0x33281c,1.75],luz:[0xffd9a8,2.5],
   veg:[.8,1.02,.92],chao:[1,.95,.9],copa:62,vaga:0xffd45a,fogo:[0xff2a2a,0x35d060,0xffd23f,0xffffff],
@@ -142,6 +142,7 @@ export function enfeite(i){
  if(id==='halloween'){if(i%3===2){const f=fantasma(.8);f.position.y=.35;const g=new THREE.Group();g.add(f);return g}const a=abobora(.26+(i%2)*.1);a.position.y=.25;const g=new THREE.Group();g.add(a);return g}
  const g=new THREE.Group(),pedra=M(0x9a8c6a);p(g,caixa,pedra,0,.25,0,.5,.5,.5);const c=cabecaMacaco(.3);c.position.y=.82;c.rotation.y=Math.PI;if(i%2)c.traverse(o=>{if(o.isMesh)o.material=pedra});g.add(c);return g}
 
+const BRUXA_SRC='__BRUXA__';/* silhueta gerada (artes/bruxa.png), embutida na montagem do HTML */
 /* lua ou planeta no céu */
 export function astro(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
  const halo=(cor)=>{const q=g.createRadialGradient(128,128,50,128,128,127);q.addColorStop(0,cor);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256)};
@@ -152,8 +153,11 @@ export function astro(){const c=document.createElement('canvas');c.width=c.heigh
   anel(Math.PI,Math.PI*2);const q=g.createLinearGradient(80,70,180,190);q.addColorStop(0,'#ffd08a');q.addColorStop(1,'#8a4a2e');disco(128,128,60,q);g.fillStyle='#a8603acc';for(const y of[100,122,150])g.fillRect(78,y,100,6);anel(0,Math.PI)}
  else{const z=id==='zumbi';halo(z?'rgba(170,255,120,.5)':'rgba(255,150,30,.55)');disco(128,128,70,z?'#d8f2b0':'#ffb347');
   for(const[x,y,r]of[[105,105,14],[150,140,19],[118,162,9],[155,95,8]])disco(x,y,r,z?'#a9c884':'#e08a24');
-  if(!z){g.fillStyle=g.strokeStyle='#12061c';g.lineWidth=6;g.beginPath();g.moveTo(60,150);g.lineTo(190,118);g.stroke();g.beginPath();g.moveTo(68,148);g.lineTo(34,140);g.lineTo(40,170);g.closePath();g.fill();
-   disco(128,108,12,'#12061c');g.beginPath();g.moveTo(108,104);g.lineTo(152,97);g.lineTo(122,66);g.closePath();g.fill();g.beginPath();g.moveTo(120,115);g.lineTo(98,142);g.lineTo(150,130);g.closePath();g.fill()}}
+  if(!z){/* a bruxa desenhada, voando em frente à lua de Halloween */
+   const im=new Image();im.onload=()=>{g.drawImage(im,43,44,170,168);t.needsUpdate=true};im.src=BRUXA_SRC;
+   g.fillStyle='#12061c';for(const[bx,by,bs]of[[44,180,1],[202,74,.7],[214,176,.55],[36,88,.6],[120,30,.5]]){
+    g.beginPath();g.moveTo(bx-10*bs,by);g.quadraticCurveTo(bx-3*bs,by-6*bs,bx,by-1);g.quadraticCurveTo(bx+3*bs,by-6*bs,bx+10*bs,by);
+    g.quadraticCurveTo(bx+3*bs,by+2.5*bs,bx,by+1);g.quadraticCurveTo(bx-3*bs,by+2.5*bs,bx-10*bs,by);g.fill()}}}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,fog:false,depthWrite:false,toneMapped:false}));s.position.set(100,96,-390);s.scale.setScalar(id==='macacos'?150:115);return s}
 

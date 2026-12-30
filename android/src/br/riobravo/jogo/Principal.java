@@ -1,6 +1,10 @@
 package br.riobravo.jogo;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebViewClient;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -19,7 +23,23 @@ public class Principal extends Activity {
             @android.webkit.JavascriptInterface public void sair() {
                 runOnUiThread(new Runnable() { public void run() { finishAndRemoveTask(); } });
             }
+            @android.webkit.JavascriptInterface public void abrirPremium() {
+                runOnUiThread(new Runnable() { public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://rio-bravo-amazonico-site.vercel.app/"))); } catch (Exception e) { }
+                } });
+            }
         }, "AppJogo");
+        // botao "Versao Premium" do menu: abre a pagina de compra no navegador (fora do jogo)
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String u = r.getUrl().toString();
+                if (u.startsWith("https://rio-bravo-amazonico-site.vercel.app")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) { }
+                    return true;
+                }
+                return super.shouldOverrideUrlLoading(v, r);
+            }
+        });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
     }

@@ -1,7 +1,7 @@
 // Holofote de proa: acende nas paisagens escuras, acompanha o leme e faz brilhar os olhos dos jacarés.
 import * as THREE from 'three';
 
-const PROA={lancha:[1.08,-2.12],barco:[1.38,-3.24],navio:[1.72,-3.7]};
+const PROA={lancha:[1.08,-2.12],barco:[1.38,-3.24],navio:[1.72,-3.7],tema:[1.72,-3.7]};
 const ESCURO={zumbi:.8,halloween:.85,natal:.8};
 
 function textura(fn,w=128,h=128){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}

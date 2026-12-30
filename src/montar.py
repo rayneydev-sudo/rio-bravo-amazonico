@@ -2,25 +2,18 @@
 import subprocess, os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 js = subprocess.check_output(
-    [f'{root}/.cache/b/node_modules/.bin/esbuild', f'{root}/src/jogo.js', '--bundle', '--minify', '--format=iife'],
+    [f'{root}/.cache/b/node_modules/.bin/esbuild', f'{root}/src/jogo.js', '--bundle', '--minify', '--format=iife', '--define:PREMIUM=false'],
     env={**os.environ, 'NODE_PATH': f'{root}/.cache/b/node_modules'}, text=True)
+try:
+    import base64 as _b64
+    _bruxa='data:image/png;base64,'+_b64.b64encode(open(f'{root}/artes/bruxa.png','rb').read()).decode()
+except Exception:
+    _bruxa=''
+js=js.replace('__BRUXA__',_bruxa)
 html = '''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Rio Bravo Amazônico — Jogo 3D de barco no Baixo Amazonas</title>
-<meta name="description" content="Jogue Rio Bravo Amazônico, um jogo 3D grátis de navegação fluvial pelo Baixo Amazonas. Desvie de obstáculos e explore Parintins, Maués e outras cidades.">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://rayneydev-sudo.github.io/rio-bravo-amazonico/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Rio Bravo Amazônico">
-<meta property="og:title" content="Rio Bravo Amazônico — Jogo 3D de barco no Baixo Amazonas">
-<meta property="og:description" content="Jogue grátis e navegue pelo Baixo Amazonas neste jogo 3D de barcos, rios e cidades da região.">
-<meta property="og:url" content="https://rayneydev-sudo.github.io/rio-bravo-amazonico/">
-<meta property="og:image" content="https://rayneydev-sudo.github.io/rio-bravo-amazonico/docs/menu.jpg">
-<meta property="og:image:alt" content="Menu do jogo Rio Bravo Amazônico">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Rio Bravo Amazônico","description":"Jogo 3D grátis de navegação fluvial pelo Baixo Amazonas, com barcos, obstáculos e cidades da região.","url":"https://rayneydev-sudo.github.io/rio-bravo-amazonico/","image":"https://rayneydev-sudo.github.io/rio-bravo-amazonico/docs/menu.jpg","gamePlatform":"Navegador web","genre":"Simulação de navegação","inLanguage":"pt-BR","author":{"@type":"Person","name":"Rayney da Silva Nascimento"},"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
+<title>Rio Bravo Amazônico - versão realista</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#123;font-family:system-ui,sans-serif;color:#fff;user-select:none}
 canvas{display:block;touch-action:none}
@@ -61,20 +54,24 @@ body.leve .ondas{animation:none}
 #menu .card{max-height:88vh}#destino{color:#ffd23f;font-weight:bold;font-size:16px}#voltar{background:#ffffff1f;padding:7px 14px;font-size:13px}
 #aviso{position:fixed;left:12px;right:12px;top:160px;margin:auto;max-width:340px;z-index:6;background:#ffd23f;color:#072c20;font-weight:bold;text-align:center;border-radius:12px;padding:10px;pointer-events:none}
 #acel{position:fixed;right:8px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;width:78px;padding:8px 0;border-radius:18px;background:#061a14a8;display:flex;flex-direction:column;align-items:center;gap:18px;touch-action:none;cursor:pointer}
+#velBarra{width:58px;height:8px;border-radius:4px;background:#ffffff2b;overflow:hidden;margin-top:-10px}#velFill{display:block;height:100%;width:0;background:#7dff8a}
 #marcha{font-size:11px;color:#ffd23f}#kmh{font:bold 13px system-ui}#trilha{position:relative;width:14px;height:min(180px,30vh);border-radius:7px;background:linear-gradient(0deg,#d3222a 0 20%,#8a9a94 20% 30%,#2f9e44 30% 72%,#f2b705 72%)}
 #risco{position:absolute;left:-12px;right:-12px;bottom:60%;height:2px;background:#fffa}#manete{position:absolute;left:50%;width:54px;height:24px;margin:0 0 -12px -27px;border-radius:8px;background:#fff;border:3px solid #ffd23f;box-sizing:border-box;box-shadow:0 2px 6px #000a}
+#analogico{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;width:124px;text-align:center;pointer-events:none}#analogico[hidden]{display:none}#analogBase{position:relative;width:116px;height:116px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffffff26,#061a14b8 68%);border:2px solid #ffd23f59;box-shadow:inset 0 2px 10px #000a,0 4px 14px #0009;pointer-events:auto;touch-action:none;cursor:grab}#analogBase::before{content:'';position:absolute;left:14px;right:14px;top:50%;height:3px;margin-top:-2px;border-radius:2px;background:#ffffff33}#analogBase::after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px dashed #ffd23f38}#analogManete{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#d9a40f 55%,#8a5a00);border:2px solid #ffffff38;box-shadow:0 3px 8px #000b;pointer-events:none}#analogico>span{display:block;margin-top:3px;font-size:10px;font-weight:bold;letter-spacing:3px;color:#ffd9a0;text-shadow:0 1px 3px #000}
 #btPausa{position:fixed;left:8px;top:108px;z-index:5;margin:0;width:44px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;background:#061a14b0}#btPausa[hidden]{display:none}#btPausa i{width:6px;height:18px;border-radius:2px;background:#fff}
-#pausado{z-index:8;background:#0008;pointer-events:auto}#paraMenu{background:#ffffff1f}
+#pausado{z-index:8;background:#0008;pointer-events:auto}#paraMenu{background:#ffffff1f}#pausado .card{max-height:92vh;overflow:auto}#pausado .confTitulo{font-weight:bold;color:#ffd9a0;font-size:13px;margin:10px 0 4px}#pausado .op.config button{font-size:12px;padding:9px 3px;background:#ffffff1f;border:2px solid transparent;margin:0}#pausado .op.config button.on{background:#267a4d;border-color:#ffd23f}
 #rioCarga{position:relative;width:100%;height:62px;border-radius:12px;overflow:hidden;background:linear-gradient(#1f5c2e 0 16px,#8a5a30 16px 40%,#5e3a1c);box-shadow:inset 0 -9px 0 #1f5c2e}
 .agua{position:absolute;left:-40px;right:0;top:34px;height:9px;background:radial-gradient(circle at 10px 12px,transparent 9px,#d9b98a88 10px 11px,transparent 12px) 0 0/40px 10px repeat-x;animation:onda 1.4s linear infinite}.agua.b{top:44px;animation-duration:2.3s;opacity:.6}
 @keyframes onda{to{transform:translateX(40px)}}@keyframes boia{50%{margin-top:3px;rotate:1.5deg}}
 #navio{position:absolute;left:2px;top:6px;width:calc(100% - 92px);transition:transform .45s linear;will-change:transform}#navio svg{display:block;animation:boia 1.3s ease-in-out infinite}
 .chegada{position:absolute;right:8px;top:14px;font-style:normal;font-size:24px}
 #menu{gap:8px}#menu.cadastro{justify-content:flex-start;padding-top:58px}
-#menu .card{max-height:calc(100% - 66px);max-width:340px;background:linear-gradient(#3b2313ee,#24150cf2);border:4px solid #c8903f;border-radius:22px;box-shadow:0 0 0 3px #5a3518,0 8px 28px #000a}
+#menu .card{max-height:calc(100% - 66px);max-width:340px;position:relative;background:radial-gradient(circle at 12px 12px,#ffe2ae 0 2px,#8a5a20 3px 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#ffe2ae 0 2px,#8a5a20 3px 4px,transparent 5px),radial-gradient(circle at 12px calc(100% - 12px),#ffe2ae 0 2px,#8a5a20 3px 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#ffe2ae 0 2px,#8a5a20 3px 4px,transparent 5px),repeating-linear-gradient(93deg,#00000014 0 2px,transparent 2px 7px),repeating-linear-gradient(0deg,#2e1a0c 0 34px,#3b2313 34px 35px,#2a180c 35px 69px),linear-gradient(#3b2313ee,#24150cf2);border:2px solid #e0aa5e;border-radius:22px;box-shadow:inset 0 1px 0 #ffe2ae66,inset 0 -12px 24px #0008,0 0 0 3px #5a3518,0 14px 34px #000c}
 #menu.cadastro .card{max-height:94%}
-#menu h1{font-family:Georgia,serif;text-shadow:0 2px 0 #000}.autor{font-size:11px;opacity:.8}
-#placa{pointer-events:auto;margin:0;flex:none;display:flex;align-items:center;gap:10px;padding:6px 16px;background:linear-gradient(#a5101a,#7d0a12);border:3px solid #ffd23f;border-radius:30px 8px 30px 8px;box-shadow:0 4px 12px #0009}#placa b{font-size:15px;letter-spacing:1px}#placa small{font-weight:normal;font-size:11px}#placa i{font-style:normal;color:#ffd23f}
+#passo5 .confTitulo{font-weight:bold;color:#ffd9a0;font-size:13px;margin:10px 0 4px}#passo5 .op.config button{font-size:12px;padding:9px 3px;background:#ffffff1f;border:2px solid transparent;margin:0}#passo5 .op.config button.on{background:#267a4d;border-color:#ffd23f}.descConf{font-size:11px;opacity:.88;margin:4px 2px 8px;line-height:1.35}#perfilAtual{color:#ffd23f}.confAcao{width:100%;margin:2px 0 8px;background:#ffffff1f}.confAcao.on{background:#267a4d;border-color:#ffd23f}
+@keyframes entraPasso{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#passo0.entra,#passo1.entra,#passo2.entra,#passo3.entra,#passo4.entra,#passo5.entra{animation:entraPasso .28s ease-out}
+#menu h1{font-family:Georgia,serif;text-shadow:0 2px 0 #000,0 0 6px #00000088;animation:tituloVivo 3.2s ease-in-out infinite}@keyframes tituloVivo{50%{text-shadow:0 2px 0 #000,0 0 16px #ffd23faa}}.autor{font-size:11px;opacity:.8}
+#placa{pointer-events:auto;margin:0;flex:none;display:flex;align-items:center;gap:10px;padding:6px 16px;background:linear-gradient(#a5101a,#7d0a12);border:3px solid #ffd23f;border-radius:30px 8px 30px 8px;box-shadow:0 4px 12px #0009;transform-origin:50% -10px;animation:balancoPlaca 4.5s ease-in-out infinite alternate}@keyframes balancoPlaca{from{transform:rotate(-.7deg)}to{transform:rotate(.9deg)}}#placa b{font-size:15px;letter-spacing:1px}#placa small{font-weight:normal;font-size:11px}#placa i{font-style:normal;color:#ffd23f}
 #passo0 label{display:block;text-align:left;font-size:12px;margin:8px 2px 3px;color:#ffd9a0}
 #passo0 input{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:2px solid #c8903f;background:#fff8e8;color:#2a1808;font:bold 16px system-ui;user-select:text;-webkit-user-select:text}
 .proa{margin:10px auto 2px;width:96%;height:58px;background:linear-gradient(#f4f1e8 0 62%,#d3222a 62% 76%,#23262a 76%);clip-path:polygon(0 0,100% 0,82% 100%,0 100%);display:flex;align-items:flex-start;justify-content:flex-end;padding:8px 42px 0 8px;box-sizing:border-box}
@@ -83,14 +80,23 @@ body.leve .ondas{animation:none}
 #total{color:#ffd23f;font-weight:bold;margin:2px}
 #mapa{display:block;width:100%;max-height:34vh;background:radial-gradient(#3f7a34,#1d4a24);border-radius:14px;border:2px solid #c8903f;touch-action:manipulation}
 #rioM,.leito,.brilho{fill:none;stroke-linecap:round}#rioM{stroke:#c9a268;stroke-width:30}.leito{stroke:#7a5128;stroke-width:22}.brilho{stroke:#e8cfa0;stroke-width:2;stroke-dasharray:6 14;opacity:.7;animation:corre 2.4s linear infinite}
+.trilhoFeito{fill:none;stroke:#ffd23f;stroke-width:7;stroke-linecap:round;opacity:.9}
+.rioAmazonas{fill:none;stroke:#2f7fa8;stroke-width:27;stroke-linecap:round;opacity:.92}.rioBrilho{fill:none;stroke:#9fd8f2;stroke-width:3;stroke-linecap:round;opacity:.55}.rioTrib{fill:none;stroke:#2f7fa8;stroke-linecap:round;opacity:.9}.rotaJogo{fill:none;stroke:#ffffff;stroke-width:2;stroke-dasharray:3 7;opacity:.4}.rioNome{fill:#dff3ff;font:bold 12px system-ui;paint-order:stroke;stroke:#0b2c3f;stroke-width:3px;opacity:.95}.rioNome.pequeno{font-size:9px}.ilhaNome{fill:#ffe9b8;font-size:9px;font-style:italic;text-anchor:middle;paint-order:stroke;stroke:#2a1808;stroke-width:3px;opacity:.85}.orienta text{fill:#eaf7ff;font:bold 10px system-ui;paint-order:stroke;stroke:#0b2c3f;stroke-width:3px;opacity:.9}.bussola circle{fill:#061a14b8;stroke:#ffd23f;stroke-width:1.5}.bussola text{fill:#ffd23f;font:bold 10px system-ui;text-anchor:middle}
 @keyframes corre{to{stroke-dashoffset:-40}}.mato{font-size:17px}
-[data-fase]{cursor:pointer}.toque{fill:transparent}.bola{fill:#267a4d;stroke:#fff;stroke-width:3}[data-fase].feito .bola{fill:#c8781c}[data-fase].trancado .bola{fill:#555}[data-fase].on .bola{stroke:#ffd23f;stroke-width:5}
+.ondinhas{fill:none;stroke:#ffffff;stroke-width:1;stroke-linecap:round;stroke-dasharray:2 16;opacity:.45;animation:corre2 3.5s linear infinite}@keyframes corre2{to{stroke-dashoffset:72}}
+.mato text{animation:boiaMato 3.2s ease-in-out infinite}@keyframes boiaMato{50%{transform:translateY(-1.6px)}}
+[data-fase].on .halo{animation:pulsoMapa 2.4s ease-in-out infinite}
+body.leve #placa,body.leve #menu h1,body.leve .mato text,body.leve .ondinhas{animation:none}
+[data-fase]{cursor:pointer}.toque{fill:transparent}.halo{fill:none;stroke:#ffd23f;stroke-width:2;opacity:0;pointer-events:none}[data-fase].prox .halo{opacity:.95;animation:pulsoMapa 1.5s ease-in-out infinite}[data-fase].on .halo{opacity:.7}@keyframes pulsoMapa{50%{opacity:.3}}[data-fase]:focus{outline:none}[data-fase]:focus .bola{stroke:#fff;stroke-width:5}.bola{fill:#267a4d;stroke:#fff;stroke-width:3}[data-fase].feito .bola{fill:#c8781c}[data-fase].trancado .bola{fill:#555}[data-fase].on .bola{stroke:#ffd23f;stroke-width:5}
 [data-fase] text{fill:#fff;text-anchor:middle;font:bold 13px system-ui}[data-fase] .nm{font-size:12px;paint-order:stroke;stroke:#0b1f10;stroke-width:4px}[data-fase].on .nm{fill:#ffd23f}
+.mapaNav{display:flex;gap:6px;margin-top:6px}.mapaNav button{flex:1;margin:0;padding:8px 6px;font-size:13px;background:#ffffff1f}.mapaNav button:disabled{opacity:.35}
 .bilhete{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:7px 10px;background:#fff3d6;color:#3b2313;border-radius:10px;text-align:left;border-left:6px dashed #c8903f}.bilhete b{display:block;font-size:15px}.bilhete small{font-size:11px}.bilhete .es{color:#c8781c;font-size:15px}.bilhete button{margin:0;flex:none;padding:11px 12px}
+#fichaBarco{margin:6px 0 2px;padding:7px 10px;background:#00000040;border:1px solid #ffd23f38;border-radius:12px;text-align:left;box-shadow:inset 0 1px 6px #0009}.fbLinha{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}.fbLinha span{flex:0 0 102px;color:#ffd9a0}.fbLinha i{flex:1;height:9px;border-radius:5px;background:#ffffff22;overflow:hidden}.fbLinha b{display:block;height:100%;width:50%;background:linear-gradient(90deg,#d9a40f,#ffe98a);transition:width .35s ease}.fbLinha em{flex:0 0 76px;font-style:normal;text-align:right;color:#fff}
 .timao{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0}.timao button{margin:0;padding:10px 14px;background:#ffffff1f}
 #roda{width:min(108px,15vh);aspect-ratio:1;touch-action:none;cursor:grab}#roda svg{display:block;width:100%;height:100%;transition:transform .15s}
 .dica{font-size:11px!important;color:#ffd9a0}.op.tempo em{display:block;font-style:normal;font-size:19px}.op.zarpar button{padding:11px 3px!important;font-size:15px!important;border:2px solid #ffd23f}
-.rodape{display:flex;gap:6px;justify-content:center}.rodape button{flex:1 1 0;min-width:0;margin:6px 0 0;padding:10px 4px;font-size:12px;white-space:nowrap;background:#ffffff1f}.rodape #verconq{font-size:11px}#sairJogo{border:2px solid #d3565a}#sairJogo.certeza{background:#d3222a}
+.btn-premium{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:7px 12px;border-radius:12px;border:2px solid #ffe27a;background:linear-gradient(90deg,#8a5a00,#d9a40f 55%,#8a5a00);color:#fff;font-size:16px;font-weight:bold;text-shadow:0 1px 2px #0009;cursor:pointer}.btn-premium img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 auto}.btn-premium span{flex:1;text-align:center}
+.rodape{display:flex;gap:6px;justify-content:center}.rodape button{flex:1 1 0;min-width:0;margin:6px 0 0;padding:10px 4px;font-size:12px;white-space:nowrap;background:#ffffff1f}.rodape #verconq{font-size:10.5px;white-space:normal;line-height:1.15;padding-left:2px;padding-right:2px;flex:1.3 1 0}#sairJogo{border:2px solid #d3565a}#sairJogo.certeza{background:#d3222a}
 #tchau{z-index:15;background:#12100cf2;pointer-events:auto}
 .es{color:#ffd23f;font-size:18px;letter-spacing:2px}#total{color:#ffd23f;font-weight:bold;font-size:15px}#verconq,#voltar2{margin-top:8px;padding:8px 14px;font-size:14px;background:#ffffff1f}
 #conqs{display:flex;flex-direction:column;gap:6px;text-align:left}.c{display:flex;gap:10px;align-items:center;background:#ffffff14;border-radius:10px;padding:8px;opacity:.6}.c.ok{opacity:1;background:#267a4d}.c span{font-size:22px}.c small{display:block;font-size:11px}
@@ -156,29 +162,52 @@ body.tema-zumbi #menu .card,body.tema-zumbi #menu .card button{line-height:1.12}
 <button id="som"></button>
 <div id="aviso" hidden></div>
 <button id="btPausa" hidden aria-label="Pausar"><i></i><i></i></button>
-<div id="pausado" class="tela" hidden><div class="card"><h1>⏸ Pausado</h1><p>O rio está esperando você.</p><button id="segue">▶ Continuar</button> <button id="paraMenu">☰ Menu</button></div></div>
-<div id="acel" hidden><b id="marcha"></b><div id="trilha"><i id="risco"></i><i id="manete"></i></div><span id="kmh"></span></div>
+<div id="pausado" class="tela" hidden><div class="card"><h1>⏸ Pausado</h1><p>O rio está esperando você.</p><p class="confTitulo">Qualidade gráfica</p><div class="op config" id="qualidade"><button data-q="auto">Auto</button><button data-q="alta">Alta</button><button data-q="media">Média</button><button data-q="leve">Leve</button></div><p class="descConf descQualidade"></p><p class="confTitulo">Sensibilidade do leme</p><div class="op config" id="sensibilidade"><button data-s="suave">Suave</button><button data-s="normal">Normal</button><button data-s="rapida">Rápida</button></div><p class="confTitulo">Analógico na tela</p><div class="op config"><button data-v="1">Ligado</button><button data-v="0">Desligado</button></div><button id="segue">▶ Continuar</button> <button id="paraMenu">☰ Menu</button></div></div>
+<div id="analogico" hidden><div id="analogBase" tabindex="0" role="slider" aria-label="Analógico do leme" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><i id="analogManete"></i></div><span>LEME</span></div>
+<div id="acel" hidden><b id="marcha"></b><div id="trilha"><i id="risco"></i><i id="manete"></i></div><div id="velBarra" aria-hidden="true"><i id="velFill"></i></div><span id="kmh"></span></div>
 <div id="menu" class="tela">
 <button id="placa" hidden><b id="placaNome"></b><small id="placaDono"></small><i>✎</i></button>
-<div class="card"><h1>Rio Bravo Amazônico</h1><div class="autor">Criado por Rayney da Silva Nascimento · versão&nbsp;1.0</div>
+<div class="card"><h1>Rio Bravo Amazônico</h1><div class="autor">Criado por Rayney da Silva Nascimento · versão&nbsp;1.5</div>
 <div id="passo0" hidden><p class="t">📜 Registro da embarcação</p>
 <label for="inDono">Nome do comandante (dono)</label><input id="inDono" maxlength="20" autocomplete="off" placeholder="Seu nome">
 <label for="inBarco">Nome da embarcação</label><input id="inBarco" maxlength="18" autocomplete="off" placeholder="Ex.: Pérola do Rio">
 <div class="proa"><span id="prevNome"></span></div><p id="erroCad"></p><button id="registrar">⚓ Registrar e navegar</button></div>
 <div id="passo1"><p id="temaNome"></p><p id="total"></p>
-<svg id="mapa" viewBox="0 0 320 300"><path id="rioM" d="M45 268C130 290 292 268 268 213S60 210 56 150S252 126 266 86S168 14 52 40"/><use href="#rioM" class="leito"/><use href="#rioM" class="brilho"/>
-<g class="mato"><text x="140" y="245">🌳</text><text x="200" y="170">🌴</text><text x="14" y="215">🌳</text><text x="100" y="105">🌳</text><text x="286" y="150">🌴</text><text x="235" y="36">🌳</text><text x="18" y="98">🐊</text><text x="172" y="72">🐬</text></g>
+<svg id="mapa" viewBox="0 0 320 300" role="img" aria-label="Mapa do Baixo Amazonas com os municípios do jogo">
+<path id="rotaJogo" d="M281 116L142 69L198 150L39 268L286 27L71 185" fill="none" stroke="none"/>
+<g class="riosGeo">
+ <path class="rioAmazonas" d="M-6 134C70 116 130 142 200 128S296 116 326 126"/>
+ <path class="rioBrilho" d="M-6 134C70 116 130 142 200 128S296 116 326 126"/>
+ <path class="rioTrib" stroke-width="13" d="M208 130C182 150 148 166 104 179S36 198 -6 208"/>
+ <path class="rioTrib" stroke-width="10" d="M82 180C68 214 52 240 39 268C32 282 30 292 28 306"/>
+ <path class="rioTrib" stroke-width="8" d="M236 -6C258 16 276 24 286 36C294 62 288 94 283 120"/>
+</g>
+<use href="#rotaJogo" class="rotaJogo"/><use href="#rotaJogo" id="trilhoFeito" class="trilhoFeito"/><use href="#rotaJogo" class="ondinhas"/>
+<g class="nomesGeo">
+ <text class="rioNome" x="116" y="103" transform="rotate(-3 116 103)">RIO AMAZONAS</text>
+ <text class="rioNome pequeno" x="100" y="158" transform="rotate(-12 100 158)">Paraná do Ramos</text>
+ <text class="rioNome pequeno" x="64" y="234">Rio Maués-Açu</text>
+ <text class="rioNome pequeno" x="232" y="28" transform="rotate(57 232 28)">Rio Nhamundá</text>
+ <text class="ilhaNome" x="205" y="132">Ilha Tupinambarana</text>
+</g>
+<g class="orienta"><text x="6" y="94">◀ Manaus</text><text x="314" y="94" text-anchor="end">Pará · oceano ▶</text></g>
+<g class="mato"><text x="26" y="56">🌳</text><text x="88" y="36">🌴</text><text x="168" y="244">🌳</text><text x="236" y="252">🌴</text><text x="300" y="202">🌳</text><text x="182" y="126">🐬</text><text x="58" y="146">🐊</text><text x="262" y="176">🌴</text></g>
 <g data-fase="0"></g><g data-fase="1"></g><g data-fase="2"></g><g data-fase="3"></g><g data-fase="4"></g><g data-fase="5"></g>
-<g id="barquinho"><g transform="translate(-19 -15) scale(.64)"><path d="M4 30h52l-7 10H11z" fill="#fff"/><path d="M5 33h49l-2 3H8z" fill="#d3222a"/><path d="M13 20h32v10H13z" fill="#f4f1e8"/><path d="M11 18h36v3H11z" fill="#d3222a"/><path d="M19 11h20v7H19z" fill="#fff"/><path d="M17 9h24v3H17z" fill="#0f55c9"/><path d="M24 3h5v7h-5z" fill="#d3222a"/><g fill="#1c3a52"><path d="M16 23h4v4h-4zM24 23h4v4h-4zM32 23h4v4h-4zM22 13h3v3h-3zM29 13h3v3h-3z"/></g></g></g></svg>
+<g id="barquinho"><g transform="translate(-19 -15) scale(.64)"><path d="M4 30h52l-7 10H11z" fill="#fff"/><path d="M5 33h49l-2 3H8z" fill="#d3222a"/><path d="M13 20h32v10H13z" fill="#f4f1e8"/><path d="M11 18h36v3H11z" fill="#d3222a"/><path d="M19 11h20v7H19z" fill="#fff"/><path d="M17 9h24v3H17z" fill="#0f55c9"/><path d="M24 3h5v7h-5z" fill="#d3222a"/><g fill="#1c3a52"><path d="M16 23h4v4h-4zM24 23h4v4h-4zM32 23h4v4h-4zM22 13h3v3h-3zM29 13h3v3h-3z"/></g></g></g>
+<g class="bussola"><circle cx="294" cy="270" r="16"/><text x="294" y="266">↑</text><text x="294" y="279">N</text></g>
+</svg>
+<div class="mapaNav"><button id="mapaAntes" aria-label="Porto anterior">◀ Porto anterior</button><button id="mapaDepois" aria-label="Próximo porto">Próximo porto ▶</button></div>
 <div class="bilhete"><div><b id="portoNome"></b><small id="portoInfo"></small></div><button id="embarcar">Embarcar ▶</button></div>
 <div id="linhaT"><button id="verTemas"></button><button id="verPro">📜 Prólogo</button></div><p id="avisoTema" hidden></p>
-<div class="rodape"><button id="verconq"></button><button id="sairJogo">🚪 Sair do jogo</button></div></div>
+__BTN_PREMIUM__<div class="rodape"><button id="verconq"></button><button id="verAjustes">⚙ Ajustes</button><button id="sairJogo">🚪 Sair do jogo</button></div></div>
 <div id="passo4" hidden><p class="t">🎭 Temas</p><div id="temas"></div><button id="voltar3">◀ Voltar ao mapa</button></div>
 <div id="passo3" hidden><p class="t">📖 Diário de bordo</p><div id="conqs"></div><button id="voltar2">◀ Voltar ao mapa</button></div>
+<div id="passo5" hidden><p class="t">⚙ Ajustes</p><p class="confTitulo">Qualidade gráfica <span id="perfilAtual"></span></p><div class="op config" id="qualidadeMenu"><button data-q="auto">Auto</button><button data-q="alta">Alta</button><button data-q="media">Média</button><button data-q="leve">Leve</button></div><p class="descConf descQualidade"></p><p class="confTitulo">Sensibilidade do leme</p><div class="op config"><button data-s="suave">Suave</button><button data-s="normal">Normal</button><button data-s="rapida">Rápida</button></div><p class="confTitulo">Analógico na tela</p><div class="op config"><button data-v="1">Ligado</button><button data-v="0">Desligado</button></div><p class="confTitulo">Som</p><button id="somMenu" class="confAcao">🔊 Som ligado</button><button id="voltar5">◀ Voltar ao mapa</button></div>
 <div id="passo2" hidden><p id="destino"></p>
 <div class="timao"><button id="antes" aria-label="Embarcação anterior">◀</button><div id="roda"><svg viewBox="0 0 120 120"><g transform="rotate(0 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(45 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(90 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(135 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(180 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(225 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(270 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><g transform="rotate(315 60 60)"><path d="M57 14h6v34h-6z" fill="#a8672f"/><rect x="55" y="1" width="10" height="17" rx="5" fill="#c98a47"/></g><circle cx="60" cy="60" r="40" fill="none" stroke="#8a4f22" stroke-width="11"/><circle cx="60" cy="60" r="40" fill="none" stroke="#e0b060" stroke-width="2"/><circle cx="60" cy="60" r="15" fill="#e0b060" stroke="#8a4f22" stroke-width="4"/></svg></div><button id="depois" aria-label="Próxima embarcação">▶</button></div>
 <p class="dica">Gire o leme: <b id="leme"></b></p>
-<div class="op"><button data-barco="lancha">Lancha</button><button data-barco="barco">Barco</button><button data-barco="navio">Navio</button></div>
+<div class="op"><button data-barco="lancha">Lancha</button><button data-barco="barco">Barco</button><button data-barco="navio">Navio</button><button data-barco="tema" id="btnTema" hidden>🚢 Tema</button></div>
+<div id="fichaBarco"><div class="fbLinha"><span>🚀 Velocidade</span><i><b id="fbVel"></b></i><em id="fbVelTxt"></em></div><div class="fbLinha"><span>🧭 Giro</span><i><b id="fbGiro"></b></i><em id="fbGiroTxt"></em></div><div class="fbLinha"><span>🛡 Casco/vidas</span><i><b id="fbCasco"></b></i><em id="fbCascoTxt"></em></div></div>
 <p class="t">Como está o rio?</p><div class="op tempo"><button data-dif="facil"><em>☀️</em>Fácil ×1</button><button data-dif="medio"><em>⛅</em>Médio ×1,5</button><button data-dif="dificil"><em>⛈️</em>Difícil ×2,5</button></div><div class="op" style="margin-top:5px"><button data-dif="impossivel">Impossível</button></div>
 <p id="info"></p><p class="t">Zarpar com qual boi?</p><div class="op zarpar"><button id="g">♥ Garantido</button><button id="c">★ Caprichoso</button></div>
 <p id="rec"></p><button id="voltar">◀ Voltar ao mapa</button></div>
@@ -196,6 +225,8 @@ function vai(){setTimeout(function(){''' + js.replace('</script', '<\\/script') 
 import base64
 fontes = ''.join(f"@font-face{{font-family:'{n}';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open(f'{root}/src/fontes/{a}-latin-{p}-normal.woff2','rb').read()).decode()}) format('woff2')}}" for n,a,p,w in [('Lilita One','lilita-one',400,400),('Creepster','creepster',400,400),('Eater','eater',400,400),('Rye','rye',400,400),('Berkshire Swash','berkshire-swash',400,400),('Fredoka','fredoka',500,'100 599'),('Fredoka','fredoka',700,'600 900')])
 html = html.replace('__FONTES__', '/* Fontes sob SIL Open Font License 1.1 (https://scripts.sil.org/OFL): Lilita One (c) 2011 Juan Montoreano; Creepster (c) 2011 Font Diner, Inc; Eater (c) 2011 Vernon Adams; Rye (c) 2012 Sorkin Type Co; Berkshire Swash (c) 2012 Brian J. Bonislawsky (Astigmatic); Fredoka (c) 2016 The Fredoka Project Authors */' + fontes)
+_img = base64.b64encode(open(f'{root}/src/premium.jpg', 'rb').read()).decode()
+html = html.replace('__BTN_PREMIUM__', f'<button id="btnPremium" class="btn-premium"><img src="data:image/jpeg;base64,{_img}" alt="Ícone do app Rio Bravo Premium"><span>Versão Premium apenas R$5,00</span></button>')
 for t in ['original','zumbi','halloween','macacos','natal']:
     html = html.replace(f'__FOTO_{t}__', base64.b64encode(open(f'{root}/src/carregamento-{t}.jpg', 'rb').read()).decode())
 open(f'{root}/rio-bravo-amazonico-realista.html', 'w').write(html)
