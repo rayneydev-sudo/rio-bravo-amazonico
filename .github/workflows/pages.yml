@@ -31,6 +31,7 @@ jobs:
           cp rio-bravo-amazonico-realista.html _site/index.html
           cp robots.txt sitemap.xml _site/
           cp docs/menu.jpg _site/docs/
+          cp google*.html _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
