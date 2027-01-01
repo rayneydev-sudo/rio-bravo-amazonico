@@ -446,5 +446,51 @@ function paisagem(hora='manha',dur=13){
 export const PAISAGEM={manha:()=>paisagem('manha',13),tarde:()=>paisagem('tarde',13),noite:()=>paisagem('noite',13)};
 export const CARIMBO={menu:()=>carimbo(12,false),festa:()=>carimbo(6,true)};
 
+/* ---------- o rio com vida própria (v1.1) ---------- */
+/* tuiuiú (jaburu): chocalho grave de bico e a batida seca do bico */
+const tuiuiu=()=>{const d=2.2,o=buf(d);
+ poe(o,filtro(ruido(d,t=>Math.exp(-t*2.2)*(.5+.5*Math.sin(TAU*11*t))),'pb',420,1.2),0,.9);
+ poe(o,osc(.5,t=>95*(1-.2*t),t=>Math.exp(-t*3)*Math.min(1,t/.03)),0,.5);
+ for(let i=0;i<5;i++)poe(o,madeira(entre(700,1100),.06),.12+i*.14,.5);
+ return ajusta(eco(o,.5,1.3,2.4),.45)};
+/* voadeira passando longe: motor dois tempos com o tom caindo ao se afastar */
+const voadeira=()=>{const d=5.5,o=buf(d);
+ for(let i=0;i<Math.round(d*9);i++){const q=i/9,forca=Math.exp(-Math.pow((q-d*.45)/(d*.3),2));
+  poe(o,osc(.14,t=>78*(1+.12*Math.exp(-t*20)),t=>Math.exp(-t*14)),q,.55*forca);
+  poe(o,filtro(ruido(.08,t=>Math.exp(-t*30)),'pb',300),q,.35*forca)}
+ poe(o,filtro(osc(d,t=>92-.004*t,t=>.12*Math.exp(-Math.pow((t-d*.45)/(d*.34),2)),'serra'),'pb',700),0,.5);
+ poe(o,filtro(osc(d,t=>47-.002*t,t=>.22*Math.exp(-Math.pow((t-d*.45)/(d*.3),2))),'pb',240),0,.7);
+ for(let i=0;i<3;i++)poe(o,agua(.5,.3),d*.35+i*.9,.4);
+ return ajusta(eco(o,.55,1.6,2.8),.42)};
+/* madeira estalando: casco de canoa e trapiche velho */
+const madeira_estala=()=>{const d=.8,o=buf(d);
+ for(const[r,a,k]of[[1,1,5],[2.61,.5,7],[4.7,.3,11]]){
+  const f=entre(320,470);
+  poe(o,osc(d,t=>f*r*(1+.05*Math.sin(TAU*9*t)),t=>a*Math.exp(-t*k)*Math.min(1,t/.004)))}
+ poe(o,filtro(ruido(.03,t=>Math.exp(-t*120)),'pf',2200),0,.5);
+ poe(o,filtro(ruido(.5,t=>.12*Math.exp(-t*4)),'pb',900),.1,.4);
+ return ajusta(eco(o,.4,.8,1.8),.4)};
+/* insetos da noite: chiado contínuo que emenda em loop */
+const inseto_noite=()=>{const d=4.5,o=buf(d);
+ for(const[f,rit]of[[5200,44],[6300,52],[7100,38]])poe(o,osc(d,()=>f,t=>(Math.sin(TAU*rit*t)>0?1:.08)*(.5+.5*Math.sin(TAU*rit*.25*t))*.06,'quad'),0,.6);
+ poe(o,filtro(ruido(d,t=>.1+.06*Math.sin(TAU*t/2.7)),'pa',3600,1.1),0,.5);
+ for(let i=0;i<26;i++)poe(o,filtro(ruido(.02,t=>Math.exp(-t*140)),'pa',entre(4200,8000)),entre(0,d-.1),entre(.05,.16));
+ return ajusta(laco(o,.6),.3)};
+/* boto respirando na superfície */
+const boto_sopro=()=>{const d=1.1,o=buf(d);
+ poe(o,filtro(ruido(.5,t=>Math.min(1,t/.03)*Math.exp(-t*5.5)),'pa',1800,.9),0,1.1);
+ poe(o,osc(.4,t=>520-t*700,t=>Math.min(1,t/.05)*Math.exp(-t*6)*.25),.02,.7);
+ poe(o,agua(.5,.4),.42,.5);
+ return ajusta(eco(o,.4,.9,2),.45)};
+/* remo entrando na água */
+const remo=()=>{const d=.9,o=buf(d);
+ poe(o,filtro(ruido(d,t=>Math.min(1,t/.05)*Math.exp(-t*3.4)*(1+.3*Math.sin(TAU*7*t))),'pf',t=>2200-t*1200,.9),0,1.2);
+ poe(o,agua(.5,.6),.1,.7);
+ for(let i=0;i<6;i++)poe(o,bolha(entre(300,800),.05),entre(.2,.7),.2);
+ return ajusta(eco(o,.35,.7,1.6),.4)};
+Object.assign(SONS,{
+ tuiuiu:()=>tuiuiu(), voadeira:()=>voadeira(), madeira_estala:()=>madeira_estala(),
+ inseto_noite:()=>inseto_noite(), boto_sopro:()=>boto_sopro(), remo:()=>remo()});
+
 /* o que se ouve de vez em quando em cada tema */
-export const AMBIENTE={original:['cricrio','araponga','uirapuru','bemtevi','passaros','sapos','guariba','botoVermelho','tucuxi','jacare','cigarras','igarape'],zumbi:['zumbido','zumbido','corvo','vento'],halloween:['coruja','lobo','bruxa','fantasma','vento'],macacos:['macaco','cavalos','guerra','macaco','passaros'],natal:['guizos','guizos','hoho','sapos','passaros']};
+export const AMBIENTE={original:['cricrio','araponga','uirapuru','bemtevi','passaros','sapos','guariba','botoVermelho','tucuxi','jacare','cigarras','igarape','tuiuiu','madeira_estala','remo'],zumbi:['zumbido','zumbido','corvo','vento','inseto_noite','madeira_estala'],halloween:['coruja','lobo','bruxa','fantasma','vento','inseto_noite'],macacos:['macaco','cavalos','guerra','guariba','passaros','arara'],natal:['guizos','guizos','hoho','sapos','passaros','inseto_noite']};

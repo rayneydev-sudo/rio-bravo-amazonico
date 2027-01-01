@@ -1649,9 +1649,13 @@ const cru=(nome,arg)=>{const k=nome+(arg||'');let d=crus.get(k);if(!d)crus.set(k
 function amostra(nome,arg){const k=nome+(arg||'');let b=banco.get(k);if(!b){const d=cru(nome,arg);b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);banco.set(k,b)}return b}
 function toca(nome,v=1,{at=0,rate=1,arg,saida=mestre}={}){if(!AC)return;const n=AC.createBufferSource(),g=AC.createGain();n.buffer=amostra(nome,arg);n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(saida);n.start(AC.currentTime+Math.max(0,at))}
 const vario=(k=.08)=>1+(Math.random()-.5)*k*2;
-const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA]],['arara'],['botoS'],['capivara'],['ariranhaS'],[tematico?'p_'+TEMA:'estrela'],[tematico?'b_'+TEMA:'batida'],['apito','barco'],['apito','lancha'],['apito','navio'],['motor','lancha'],['motor','navio'],['mergulho'],['garcas'],['raspa'],['trovao'],...(TEMA==='natal'?[['fogo'],['torcida'],['natal_chegada'],['guizos'],['hoho']]:TEMA==='zumbi'?[['cerco'],['sinalizador'],['rangido']]:TEMA==='macacos'?[['captura'],['macaco']]:[['fogo'],['torcida']]),['derrota',TEMA],['surdo'],['marcacao'],['caixa'],['xeque'],...AMBIENTE[TEMA].map(n=>[n])];
+const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA]],['arara'],['botoS'],['capivara'],['ariranhaS'],[tematico?'p_'+TEMA:'estrela'],[tematico?'b_'+TEMA:'batida'],['apito','barco'],['apito','lancha'],['apito','navio'],['motor','lancha'],['motor','navio'],['mergulho'],['garcas'],['raspa'],['trovao'],...(TEMA==='natal'?[['fogo'],['torcida'],['natal_chegada'],['guizos'],['hoho']]:TEMA==='zumbi'?[['cerco'],['sinalizador'],['rangido']]:TEMA==='macacos'?[['captura'],['macaco']]:[['fogo'],['torcida']]),['derrota',TEMA],['surdo'],['marcacao'],['caixa'],['xeque'],...AMBIENTE[TEMA].map(n=>[n]),['voadeira'],['boto_sopro']];
 function ambiente(){if(!AC||mudo||AC.state!=='running'||state==='win'||state==='virando'||Math.random()<.55)return;const l=AMBIENTE[TEMA];toca(l[Math.floor(Math.random()*l.length)],state==='play'?.3:.45,{rate:vario()})}
 setInterval(ambiente,2500);
+/* evento do rio: de vez em quando uma voadeira passa longe (só na viagem) */
+let proxVoadeira=22+Math.random()*26;
+function eventosRio(dt){if(!AC||mudo)return;proxVoadeira-=dt;if(proxVoadeira>0)return;
+ proxVoadeira=34+Math.random()*46;if(state==='play'||state==='atracar')toca('voadeira',.3,{rate:vario(.05)})}
 
 /* ---------- carimbó do menu e paisagem da mata (v1.1) ----------
    Os dois são gerados uma vez e guardados: o menu toca o carimbó e a viagem
@@ -2151,7 +2155,7 @@ function frame(dt){
   if(state!=='sair'&&(saidaZ>90||GOAL-dist<480))atraca()}
  if(!partindo){gate.position.z=-(GOAL-dist)*.35;gate.visible=state!=='menu'&&gate.position.z>-165}
  for(const g of forest){const z=(g.position.z-gate.position.z)*virado();g.visible=!(gate.visible&&z<14&&(g.position.x*virado()>-12||z<-18)&&z>-75)&&!(state==='menu'&&g.position.x>0&&g.position.z>-18&&g.position.z<14)}
- animaFogos(dt);clima(dt);ajustaSom();
+ animaFogos(dt);clima(dt);ajustaSom();eventosRio(dt);
  if(TEMA==='macacos'&&gate.visible)for(const g of portos)if(g&&g.visible)for(const c of g.userData.cav)patrulha(c,t);
  shake=Math.max(0,shake-dt);
  {const fb=camera.aspect<.8?68:55,fa=fb+(state==='play'?Math.max(0,Math.min(6,(solo()-1)*5)):0);if(Math.abs(camera.fov-fa)>.05){camera.fov+=(fa-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
@@ -2230,6 +2234,7 @@ const botos=(T.boto||[0xe59cae,0xd8a2ac,0x8fa3ad]).map((c,i)=>criaBoto(i,c));
 let proxBoto=1.5;
 function salta(){const perto=partindo||gate.visible&&gate.position.z>-30,lado=perto||Math.random()<.5?-1:1,z=-3-Math.random()*9;
  const n=1+Math.floor(Math.random()*3);
+ if(AC&&!mudo&&state!=='menu')toca('boto_sopro',.34,{at:.35,rate:vario(.1)});
  botos.forEach((o,i)=>{if(i<n)Object.assign(o.userData,{k:-i*.28,x:lado*(4.5+Math.random()*.5),z:z+i*1.1,antes:-1,modo:o.userData.tipo==='tucuxi'?(Math.random()<.8?'salto':'rolar'):(Math.random()<.35?'salto':'rolar')})})}
 function animaBotos(dt,flow){
  if((proxBoto-=dt)<=0&&state!=='virando'){salta();proxBoto=state==='menu'?4+Math.random()*3:7+Math.random()*7}
@@ -2455,6 +2460,6 @@ preparar().then(()=>{let quadros=0;clock.getDelta();
 window.teste={get x(){return Math.round(bx)},get vidas(){return lives},outro(tp,x,y){novoBarco(tp,x,y)},pecas(){return[pecas.length,things.filter(o=>o.barco).map(o=>[o.type,Math.round(o.x),Math.round(o.y)])]},get motor(){return[+alav.toFixed(2),+vel.toFixed(2),Math.round(dist),+solo().toFixed(2),Math.round(Math.max(0,solo())*KMH_CRUZ)]},fumaca(){return{tipo,calor:+calorMotor.toFixed(2),ativas:fumacaAtivas,alav:+alav.toFixed(2)}},forcarFumaca(n=70){if(!ESTQ[tipo])return 0;calorMotor=1;for(let i=0;i<n;i++){emiteFumaca(1);sIdade[(proxS-1)%NS]=Math.random()*.8}const fl=(170+dist/GOAL*190)/18*solo();for(let q=0;q<32;q++)atualizaFumaca(.05,fl);return fumacaAtivas},tema(){return{tipo,tema:TEMA,livre:tematico?temaLivre():null,fases:tematico?fasesTema().length:null,nome:tematico?nomeTema():null}},boto(){salta()},fluidez(n){if(n!==undefined){ajusta(n);teto=n;ultimo=0}return[ajuste,renderer.getPixelRatio()]},toada(){ligaSom();tocaToada()},medir(){const i=renderer.info;i.autoReset=false;i.reset();frame(.001);const r={desenhos:i.render.calls,triangulos:i.render.triangles,pecas:i.memory.geometries};i.autoReset=true;return r},pula:navega,chegar(){end('win')},perder(){end('lose')},ilhaZ(z){ilha.position.z=z},get ilha(){return[ilha.visible,Math.round(ilha.position.z),proxIlha]},tomba(v){if(v!==undefined)E.tomba=v;return E.tomba},colher(n){colhidas=n},porto(i){fase=i;escolhe();passo(2)},nivel,trovao:somTrovao,raio(){flash=1;proxRaio=9},clima(v){chuva=v},add,set(d){dist=d;spawn=99},fim(){chegou=t-9},get state(){return state}};
 window.teste.grafico=()=>({qualidade,nivel:nivelGrafico,pixel:renderer.getPixelRatio(),agua:aguaRes,sombra:sun.shadow.mapSize.x,sombraTipo:'pcf',sombraRaio:sun.shadow.radius,matas:ordemMata.length,lotes:lotesMata.length,lotesSombra:lotesMata.filter(o=>o.castShadow).length,ambiente:!!scene.environment,exposicao:renderer.toneMappingExposure});
 window.teste.fundo=()=>fundoS?Math.round(fundoS.n.buffer.duration*10)/10:0;
-window.teste.audio=()=>({carimbo:!!bancoExtra.get('carimboMenu'),festa:!!bancoExtra.get('carimboFesta'),paisagem:paisHora||'-',menu:!!menuS,emCurso:!!paisS,extras:crusExtra.size,prontos:bancoExtra.size});
+window.teste.audio=()=>({carimbo:!!bancoExtra.get('carimboMenu'),festa:!!bancoExtra.get('carimboFesta'),paisagem:paisHora||'-',menu:!!menuS,emCurso:!!paisS,extras:crusExtra.size,prontos:bancoExtra.size,voadeira:Math.round(proxVoadeira)});
 window.teste.desempenho=()=>{const o=histQ.slice().sort((a,b)=>a-b);return{qualidade,degrau:ajuste,pixel:+renderer.getPixelRatio().toFixed(2),cauda:o.length?Math.round(o[Math.floor(o.length*.95)]):0,media:o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):0,particulas:PESO_PART,sombraCad:cadSombra,bruma:brumas.filter(m=>m.visible).length,sol:!!solGlow.visible}};
 window.teste.fauna=()=>({capivaras:capivaras.length,preguicas:preguicas.length,macacos:macacos.length,ariranhas:ariranhas.length,garacas:garcas.length,araras:araras.length,botos:botos.map(o=>({tipo:o.userData.tipo,modo:o.userData.modo||'-',vis:o.visible}))});
