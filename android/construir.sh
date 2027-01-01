@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 T=$(mktemp -d)
-M=android/AndroidManifest.xml HTML=rio-bravo-amazonico-realista.html APK=entrega/RioBravoAmazonico.apk
+M=android/AndroidManifest.xml HTML=rio-bravo-amazonico-v1.0.html APK=entrega/RioBravoAmazonico.apk
 mkdir -p android/assets
 cp "$HTML" android/assets/index.html
 RES=android/res

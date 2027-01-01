@@ -73,17 +73,18 @@ const ANIM=zumbi=>`attribute float aParte;attribute vec2 aAnim;uniform float uT;
 vec3 giraX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
 vec3 giraY(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);}
 vec3 giraZ(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z);}
-/* modos: 0 parado conversando, 1 acenando, 2 andando, 3 dançando */
+/* modos: 0 parado conversando, 1 acenando, 2 andando, 3 dançando, 4 atirando (mira e recua) */
 vec3 mexe(vec3 v,float eNormal){
  float f=aAnim.x,m=aAnim.y,lado=(aParte==1.||aParte==3.)?1.:-1.;vec3 piv=vec3(0.);float ax=0.,ay=0.,az=0.;
  if(aParte==1.||aParte==2.){piv=vec3(lado*.112,.755,0.);
   ax=sin(uT*1.6+f*3.+lado)*.09;az=lado*.03;
   if(m==1.&&aParte==1.){float w=smoothstep(-.5,.1,sin(uT*.7+f*5.));az=mix(az,2.55+sin(uT*8.+f)*.38,w);ax*=1.-w;}
   if(m==2.)ax=lado*sin(uT*6.+f)*.5;
-  if(m==3.){az=lado*(2.2+sin(uT*5.2+f+lado)*.55);ax=-.25;}}
+  if(m==3.){az=lado*(2.2+sin(uT*5.2+f+lado)*.55);ax=-.25;}
+  if(m==4.){float rec=step(.93,fract(uT*1.9+f*1.37));ax=(aParte==1.?-1.48:-1.28)+rec*.07+sin(uT*2.2+f*3.)*.02;az=aParte==1.?-.12:.32;}}
 ${zumbi?' if(aParte==1.||aParte==2.){ax=-1.42+sin(uT*2.3+f+lado)*.16;az=lado*.05;}':''}
- if(aParte==3.||aParte==4.){piv=vec3(lado*.052,.49,0.);if(m==2.)ax=-lado*sin(uT*6.+f)*.5;}
- if(aParte==5.){piv=vec3(0.,.82,0.);ay=sin(uT*.55+f*4.)*.55*(m==2.?.3:1.);ax=sin(uT*1.1+f)*.05;}
+ if(aParte==3.||aParte==4.){piv=vec3(lado*.052,.49,0.);if(m==2.)ax=-lado*sin(uT*6.+f)*.5;if(m==4.)ax=lado*.3;}
+ if(aParte==5.){piv=vec3(0.,.82,0.);ay=sin(uT*.55+f*4.)*.55*(m==2.?.3:1.);ax=sin(uT*1.1+f)*.05;if(m==4.){ay*=.2;ax=.1;}}
  vec3 q=eNormal>.5?v:v-piv;q=giraY(giraZ(giraX(q,ax),az),ay);
  if(eNormal>.5)return q;q+=piv;
  float alto=max(0.,q.y-.25);
