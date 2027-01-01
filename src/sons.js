@@ -65,8 +65,31 @@ export const SONS={
  b_macacos:()=>{const o=buf(1.2);poe(o,SONS.batida(),0,.9);poe(o,tambor(70,.6,.8),0,.9);poe(o,voz(.45,t=>780+340*Math.sin(t*16),t=>mescla(A,I,t*3),{rouco:.15,at:.01}),.08,.55);return ajusta(eco(o,.2,.35),.95)},
  raspa:()=>{const o=buf(.8);poe(o,filtro(ruido(.6,t=>env(t,.6,.03)*(.5+.5*Math.sin(t*90))),'pf',t=>380+t*300,3),0,3);poe(o,madeira(120,.3),0,.9);return ajusta(eco(o,.15,.2),.8)},
  mergulho:()=>ajusta(eco(agua(.75,.8),.2,.3),.6),
- garcas:()=>{const o=buf(1.1);for(let k=0;k<3;k++){poe(o,voz(.22,t=>330-t*260,E,{rouco:.3,sopro:.5,at:.01}),k*.3+entre(0,.06),.6);
-   for(let i=0;i<5;i++)poe(o,filtro(ruido(.05,t=>Math.sin(Math.PI*t/.05)),'pb',700),.1+i*.11+k*.02,.5)}return ajusta(eco(o,.3,.5),.5)},
+ garcas:()=>{const o=buf(1.2);
+  for(let k=0;k<2;k++){const q=k*.42+entre(0,.05); /* grasnado rouco e áspero da garça */
+   poe(o,voz(.3,t=>420-t*300,t=>mescla(E,U,t*4),{rouco:.45,sopro:.35,at:.015,sol:.12}),q,.85);
+   poe(o,filtro(ruido(.3,t=>env(t,.3,.03,.12)),'pb',650,3),q,.5)}
+  for(let i=0;i<6;i++)poe(o,filtro(ruido(.14,t=>Math.sin(Math.PI*t/.14)),'pf',t=>700+500*Math.sin(t*20),1.6),.06+i*.17,entre(.3,.55)); /* bater de asas */
+  return ajusta(eco(o,.35,.6,1.6),.6)},
+ arara:()=>{const o=buf(1.6);
+  for(let k=0;k<3;k++){const q=k*.45+entre(0,.04),f=entre(1500,1900); /* grito áspero descendo, como o real */
+   const grit=buf(.38);poe(grit,filtro(osc(.38,t=>f*(1-t/.38*.45)*(1+.06*Math.sin(t*70)),t=>env(t,.38,.015,.1),'serra'),'pf',t=>1900-t*900,2.5),0,1);
+   poe(grit,filtro(ruido(.38,t=>env(t,.38,.01,.1)*(.4+.6*Math.abs(Math.sin(t*46)))),'pf',1600,1.2),0,.8);
+   poe(o,grit,q,1)}
+  return ajusta(eco(o,.4,.9,1.8),.65)},
+ botoS:()=>{const o=buf(.9); /* bafo pelo espiráculo + chiado curto */
+  poe(o,filtro(ruido(.22,t=>env(t,.22,.012,.08)),'pf',t=>1400-t*1500,2),0,1.2);
+  poe(o,osc(.3,t=>1250-t*1400,t=>env(t,.3,.02,.12)*.12),.05);
+  poe(o,agua(.5,.45),.12);return ajusta(eco(o,.25,.4),.55)},
+ capivara:()=>{const o=buf(1); /* grunhido curto de capivara assustada */
+  for(const q of[.02,.3]){poe(o,voz(.2,t=>210-t*60,U,{rouco:.35,sopro:.3,at:.02}),q,.8);
+   poe(o,filtro(ruido(.12,t=>env(t,.12,.01,.05)),'pb',500),q,.35)}return ajusta(eco(o,.3,.6,1.6),.5)},
+ ariranhaS:()=>{const o=buf(1.1); /* assovios e tagarelice de ariranha */
+  for(let i=0;i<5;i++){const f=entre(2400,3600),q=i*.16+entre(0,.03);
+   poe(o,osc(.09,t=>f*(1-t/.09*.3),t=>env(t,.09,.01,.03)*.5),q);
+   poe(o,osc(.07,t=>f*1.3,t=>env(t,.07,.008,.02)*.3),q+.05)}
+  for(let i=0;i<7;i++)poe(o,filtro(ruido(.015,t=>Math.exp(-t*260)),'pf',2600),entre(.1,1),entre(.15,.4));
+  return ajusta(eco(o,.35,.7,1.6),.5)},
  /* madeira velha gemendo: os destroços */
  rangido:()=>{const o=buf(1.8);for(const[q,f,d]of[[0,170,.7],[.55,118,.9]])poe(o,filtro(osc(d,t=>f*(1+.35*Math.sin(t*5))+(acaso()-.5)*40,t=>env(t,d,.12,.3)*(.6+.4*Math.sin(t*52)),'serra'),'pf',f*5,5),q,1.4);for(let i=0;i<7;i++)poe(o,madeira(entre(180,420),.12),entre(0,1.5),.35);return ajusta(eco(o,.3,.6),.75)},
  /* apitos: várias cornetas levemente desafinadas, com sopro de vapor */
@@ -82,11 +105,64 @@ export const SONS={
   for(let i=0;i<34;i++){const q=entre(0,d-.6);poe(o,filtro(ruido(.45,t=>Math.pow(Math.sin(Math.PI*t/.45),3)),'pf',entre(500,1300),2),q,entre(.15,.5));for(let j=0;j<3;j++)poe(o,bolha(entre(300,900),.05),q+entre(.1,.4),entre(.03,.12))}return ajusta(laco(o),.7)},
  chuva:()=>{const d=5,o=buf(d);poe(o,filtro(ruido(d,1),'pa',1400),0,.35);poe(o,filtro(ruido(d,1),'pf',3200,.6),0,.5);
   for(let i=0;i<900;i++)poe(o,osc(.012,entre(1200,4800),t=>Math.exp(-t*420)),entre(0,d-.05),entre(.05,.5));return ajusta(laco(o),.8)},
+ /* camas de fundo que repetem sem parar, uma para cada tema */
+ floresta:()=>{const d=12,o=buf(d);
+  poe(o,filtro(ruido(d,t=>.55+.3*Math.sin(TAU*t/4.7)+.18*Math.sin(TAU*t/1.9)),'pb',900,1.2),0,.5); /* folhas ao vento */
+  poe(o,filtro(ruido(d,t=>.3+.2*Math.sin(TAU*t/3.3+2)),'pf',2600,.8),0,.16);
+  for(const f of[4200,4700,5300])poe(o,osc(d,f,t=>(.05+.04*Math.sin(TAU*t*.7+f))*(.4+.6*Math.max(0,Math.sin(TAU*t/5.1+f)))),0,.2); /* cigarras */
+  const pio=(f0,f1,q,dur,v)=>poe(o,osc(dur,t=>f0+(f1-f0)*t/dur,t=>env(t,dur,.012,dur*.4)*v),q);
+  pio(2400,3100,.8,.14,.3);pio(3200,2400,1.05,.1,.22);pio(2700,3400,3.4,.12,.26);pio(3900,3000,7.8,.16,.2);pio(2100,2600,9.6,.12,.24);
+  for(const q of[2.2,5.6,10.4])poe(o,filtro(osc(.16,entre(95,135),t=>env(t,.16,.02)*(.5+.5*Math.sin(TAU*30*t))),'pb',500),q,.5); /* sapos */
+  for(let i=0;i<22;i++)poe(o,bolha(entre(400,1100),.05),entre(.3,d-.4),entre(.05,.16));
+  return ajusta(laco(o,.7),.55)},
+ terror:()=>{const d=12,o=buf(d);
+  poe(o,filtro(osc(d,55,t=>.16+.07*Math.sin(TAU*t/7),'serra'),'pb',210),0,1); /* drone dissonante */
+  poe(o,filtro(osc(d,58.3,t=>.1+.05*Math.sin(TAU*t/9+2),'serra'),'pb',260),0,.8);
+  poe(o,osc(d,110,t=>.05+.03*Math.sin(TAU*t/11)),0,.5);
+  poe(o,filtro(ruido(d,t=>.45+.35*Math.sin(TAU*t/5.3)+.2*Math.sin(TAU*t/2.1)),'pf',t=>430+300*Math.sin(TAU*t/6.1),4),0,1.1); /* vento que uiva */
+  for(let i=0;i<9;i++){const q=i*1.32;poe(o,tambor(46,.4,.2),q,.5);poe(o,tambor(42,.35,.2),q+.23,.35)} /* coração distante */
+  for(const[q,f]of[[1.2,96],[4.8,74],[8.6,112]])poe(o,voz(2.4,t=>f*(1-.18*t/2.4+.03*Math.sin(t*3)),t=>mescla(O,A,Math.sin(t*1.8)),{rouco:.22,sopro:.5,vib:2.6,at:.7,sol:1}),q,.34); /* gemidos */
+  for(let i=0;i<10;i++)poe(o,madeira(entre(700,1500),.05),entre(.5,d-.5),entre(.1,.3));
+  return ajusta(laco(o,.8),.6)},
+ fundo_halloween:()=>{const d=12,o=buf(d); /* terror leve: vento, caixinha esparsa e coruja */
+  poe(o,filtro(ruido(d,t=>.4+.25*Math.sin(TAU*t/6.7)),'pf',t=>520+180*Math.sin(TAU*t/4.3),3),0,.65);
+  poe(o,filtro(ruido(d,.5),'pb',380),0,.18);
+  [69,72,76,79,76,72,68,71,74,79,76,73].forEach((m,i)=>{if(i%2||acaso()<.7)poe(o,sino(440*Math.pow(2,(m-69)/12),1.4,.5),i*.92+entre(-.04,.05),.16)});
+  poe(o,osc(.5,t=>365-25*t/.5,t=>env(t,.5,.08,.25)*.14),3.1);poe(o,osc(.28,t=>375,t=>env(t,.28,.06,.1)*.1),3.75);
+  for(const f of[4400,4900])poe(o,osc(d,f,t=>.035*(Math.sin(TAU*13*t)>0.6?1:.15)*(.5+.5*Math.sin(TAU*t/4+f))),0,.5);
+  return ajusta(laco(o,.7),.5)},
+ fundo_macacos:()=>{const d=12,o=buf(d+1); /* a floresta do reino, com guaribas ao longe */
+  poe(o,SONS.floresta(),0,.85);
+  for(const[q,k]of[[1,1],[5.5,.9],[9.5,1.1]])poe(o,voz(1.8,t=>(92+20*Math.sin(t*2.6))*k,t=>mescla(U,O,Math.sin(t*3)),{rouco:.2,sopro:.5,at:.35}),q,.4);
+  for(let i=0;i<4;i++)poe(o,voz(.15,t=>320+i*30+t*650,U,{sopro:.3,at:.02}),3.2+i*.2,.35);
+  for(let i=0;i<4;i++)poe(o,voz(.15,t=>320+i*30+t*650,U,{sopro:.3,at:.02}),7.8+i*.2,.3);
+  return ajusta(laco(o,.7),.55)},
  /* o "popopô" do motor regional: cada explosão é um estalo grave */
- motor:(tipo='barco')=>{const d=3,o=buf(d),hz={lancha:38,barco:11,navio:7}[tipo],f={lancha:120,barco:78,navio:48}[tipo];
-  for(let i=0;i<Math.round(d*hz);i++){const q=i/hz+entre(-.003,.003),forte=i%2?.75:1;poe(o,osc(.13,t=>f*(1+.5*Math.exp(-t*70)),t=>Math.exp(-t*(tipo==='lancha'?60:34))),q,forte);
-   poe(o,filtro(ruido(.045,t=>Math.exp(-t*90)),'pb',tipo==='lancha'?2400:800),q,.9*forte)}
-  poe(o,filtro(osc(d,f/2,1,'serra'),'pb',f*3),0,tipo==='navio'?.35:.14);poe(o,filtro(ruido(d,1),'pb',260),0,.12);return ajusta(laco(o,.25),.8)},
+ motor:(tipo='barco')=>{const d=3,o=buf(d);
+  if(tipo==='lancha'){ /* motor de popa dois-tempos: chiado alto, falhando de vez em quando */
+   poe(o,filtro(osc(d,t=>118+22*Math.sin(TAU*t/2.7),t=>.5+.5*Math.pow(Math.max(0,Math.sin(TAU*31*t)),1.5),'serra'),'pf',t=>700+500*Math.sin(TAU*t/1.9),2),0,.9);
+   poe(o,filtro(ruido(d,t=>(.55+.45*Math.sin(TAU*31*t+1))*(acaso()<.001?.15:1)),'pf',3400,1),0,.35);
+   poe(o,filtro(osc(d,59,1,'serra'),'pb',240),0,.5);
+   for(let i=0;i<96;i++){const q=i/32+entre(-.002,.002);if(acaso()<.06)continue;poe(o,filtro(ruido(.03,t=>Math.exp(-t*120)),'pf',2200,1.5),q,.5)}
+  }else if(tipo==='barco'){ /* diesel do barco regional: batida grave e redonda, com corpo de madeira */
+   const hz=10.5;
+   for(let i=0;i<Math.round(d*hz);i++){const q=i/hz+entre(-.002,.002),forte=i%2?.8:1;
+    poe(o,osc(.16,t=>92*(1+.55*Math.exp(-t*46)),t=>Math.exp(-t*26)),q,forte);
+    poe(o,filtro(ruido(.05,t=>Math.exp(-t*75)),'pb',620),q,.85*forte);
+    if(i%3===0)poe(o,madeira(entre(150,190),.12),q,.16)}
+   poe(o,filtro(osc(d,47,1,'serra'),'pb',180),0,.3);
+   poe(o,filtro(ruido(d,t=>.5+.3*Math.sin(TAU*hz*t)),'pb',210),0,.4);
+  }else{ /* navio: dieselzão lento, vibração no casco e cavitação da hélice */
+   const hz=6;
+   for(let i=0;i<Math.round(d*hz);i++){const q=i/hz,forte=i%2?.85:1;
+    poe(o,osc(.22,t=>58*(1+.4*Math.exp(-t*30)),t=>Math.exp(-t*16)),q,forte);
+    poe(o,filtro(ruido(.09,t=>Math.exp(-t*38)),'pb',240),q,.7*forte)}
+   poe(o,filtro(osc(d,t=>47+1.5*Math.sin(TAU*t/3),1,'serra'),'pb',150),0,.5);
+   poe(o,filtro(osc(d,94,t=>.4+.3*Math.sin(TAU*t/1.3),'serra'),'pb',300),0,.25);
+   poe(o,filtro(ruido(d,t=>.5+.5*Math.sin(TAU*hz*t+1.2)),'pf',t=>380+90*Math.sin(TAU*t/2.2),1.2),0,.3);
+   poe(o,sino(196,1.2,.3),entre(.4,2.2),.06);
+  }
+  return ajusta(laco(o,.3),.82)},
  /* fim de viagem */
  torcida:()=>{const d=3.2,o=buf(d);poe(o,filtro(ruido(d,t=>env(t,d,.5,1.5)*(.8+.2*Math.sin(t*23))),'pf',1100,.6),0,1.6);
   for(let i=0;i<22;i++){const q=entre(0,1.6),f=entre(220,520);poe(o,voz(entre(.4,1),t=>f*(1+t*.25),acaso()<.5?E:A,{vib:entre(4,7),prof:.04,at:.1}),q,.13)}
@@ -144,6 +220,10 @@ Object.assign(SONS,{
   b_natal:()=>{const o=buf(1.3);poe(o,baque(85,.55),0,1.2);poe(o,agua(.8),0,.45);for(let i=0;i<7;i++)poe(o,guizo(.16),.02+i*.06,1-i*.1);for(let i=0;i<8;i++)poe(o,sino(entre(1200,3200),.2),entre(.02,.4),.18);return ajusta(eco(o,.25,.6),.95)},
   hoho:()=>{const o=buf(1.8);[0,.42,.84].forEach((q,i)=>poe(o,voz(.34,t=>(150-i*14)*(1.12-t*.6),O,{sopro:.25,at:.02,vib:4}),q,1));for(let i=0;i<6;i++)poe(o,guizo(),.1+i*.22,.18);return ajusta(eco(o,.3,.7),.75)},
   natal_chegada:()=>{const s=.2,o=buf(10.5);toca_(o,JB,s,.2,.55);toca_(o,JB,s,.2,.2,-12);for(let i=0;i<48;i++)poe(o,guizo(),.2+i*s,i%2?.2:.45);for(let i=0;i<24;i++)poe(o,tambor(i%4?92:58,.4,.3),.2+i*s*2,i%4?.22:.5);return ajusta(eco(o,.25,1,1.6),.8)},
-  noitefeliz:()=>{const s=.55,o=buf(14.5);toca_(o,NF,s,.2,.5);toca_(o,NF,s,.2,.22,-12);return ajusta(eco(o,.45,2,2.4),.65)}});}
+  noitefeliz:()=>{const s=.55,o=buf(14.5);toca_(o,NF,s,.2,.5);toca_(o,NF,s,.2,.22,-12);return ajusta(eco(o,.45,2,2.4),.65)},
+  natal_fundo:()=>{const s=.24,o=buf(10);toca_(o,JB,s,.15,.34);toca_(o,JB,s,.15,.12,-12);
+   for(let i=0;i<40;i++)poe(o,guizo(),.15+i*s*.8,i%2?.06:.14);
+   poe(o,filtro(ruido(10,t=>.22+.1*Math.sin(TAU*t/5)),'pb',500),0,.3);
+   return ajusta(laco(o,.6),.5)}});}
 /* o que se ouve de vez em quando em cada tema */
 export const AMBIENTE={original:['bemtevi','passaros','sapos','guariba','passaros','bemtevi'],zumbi:['zumbido','zumbido','corvo','vento'],halloween:['coruja','lobo','bruxa','fantasma','vento'],macacos:['macaco','cavalos','guerra','macaco','passaros'],natal:['guizos','guizos','hoho','sapos','passaros']};

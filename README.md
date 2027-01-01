@@ -27,15 +27,33 @@ Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e l
 
 | Onde | Como |
 |---|---|
-| Navegador (online) | [Jogue Rio Bravo Amazônico](https://rayneydev-sudo.github.io/rio-bravo-amazonico/) |
 | Android 7.0 ou mais novo | Baixe o APK na aba **Releases** e instale |
-| Navegador | Baixe `rio-bravo-amazonico-realista.html` e abra o arquivo |
+| Navegador | Baixe `rio-bravo-amazonico-v1.0.html` e abra o arquivo |
 
-**Controles:** arraste o dedo para guiar o barco e use a alavanca para controlar a velocidade. No computador, use as setas ou as teclas A e D.
+**Controles:** arraste o dedo para guiar o barco, use a alavanca de velocidade e o **leme analógico** no canto da tela (ligável/desligável nos Ajustes). No computador, use as setas ou as teclas A e D.
 
-### Publicar e aparecer em pesquisas
+## 🚀 O que tem na versão 1.0
 
-O workflow do GitHub Pages publica automaticamente as atualizações de `main` em [rayneydev-sudo.github.io/rio-bravo-amazonico](https://rayneydev-sudo.github.io/rio-bravo-amazonico/). Na primeira publicação, confirme em **Settings → Pages** que **GitHub Actions** é a origem e execute **Publish game to GitHub Pages** na aba **Actions**, se necessário. Depois que o site estiver no ar, envie `https://rayneydev-sudo.github.io/rio-bravo-amazonico/sitemap.xml` ao Google Search Console para solicitar o rastreamento. A inclusão nos resultados e o prazo de indexação são decididos pelo mecanismo de busca.
+- **Leme analógico** na tela (adeus, setinhas ◀ ▶), com sensibilidade ajustável
+- **Mapa geográfico real** do Baixo Amazonas, com as 6 cidades em suas posições verdadeiras
+- **Menu renovado** e **qualidade gráfica** em 4 níveis (Auto/Alta/Média/Leve) no menu e na pausa
+- **Fauna amazônica realista** (capivaras, preguiças, ariranhas, garças, araras, botos e tucuxi) com variantes por tema
+- **Sons por tema**: floresta, terror, Halloween, macacos e Natal; motores e animais mais realistas
+- **Fumaça preta** do motor após esforço contínuo
+- **Embarcação temática por tema**: O Sobrevivente 🧟, Navio Fantasma Verde 🎃, Destroço dos Macacos 🦍 e Barco-Presente do Natal 🎄 (desempenho de navio, 5 vidas; libera ao zerar o tema na versão gratuita)
+- **Portos em ruínas** nos temas apocalípticos (Zumbi e Macacos): soldados, barricadas e silêncio em vez de festa
+
+Detalhes completos em [ATUALIZACAO-1.0.md](ATUALIZACAO-1.0.md).
+
+![Menu da versão 1.0 com o mapa geográfico](docs/menu-v10.jpg)
+
+## 💎 Versão Premium
+
+Esta é a versão gratuita. A **versão Premium** custa **apenas R$ 5,00** e libera tudo desde o início: todos os temas completos, a Lancha e o modo Impossível.
+
+👉 Conheça e adquira em [rio-bravo-amazonico-site.vercel.app](https://rio-bravo-amazonico-site.vercel.app/) — no jogo, o botão dourado **"Versão Premium apenas R$5,00"** no menu leva a essa página.
+
+![Menu com o botão da versão Premium](docs/menu-premium.jpg)
 
 ## 🛠️ Como compilar
 
@@ -46,7 +64,7 @@ npm install --prefix .cache/b three@0.188 esbuild@0.28
 python3 src/montar.py
 ```
 
-O resultado é o arquivo `rio-bravo-amazonico-realista.html`, com tudo dentro.
+O resultado é o arquivo `rio-bravo-amazonico-v1.0.html`, com tudo dentro.
 
 Para gerar o APK também são necessários o Android SDK (build-tools e platform), um JDK, o `zip` e uma chave de assinatura sua:
 
