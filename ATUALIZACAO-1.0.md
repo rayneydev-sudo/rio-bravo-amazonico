@@ -45,6 +45,15 @@ Cada tema (exceto o Rio Amazônico) ganhou uma embarcação própria, com desemp
   - **Macacos:** torres de vigia e patrulhas com lanças; humanos escondidos.
 - Sem sons de comemoração nesses temas (botão de silêncio, sem fogos de artifício).
 
+## 🎬 Revisão de acabamento: menu, som e desempenho
+
+- **Menu cinematográfico:** cartões de vidro fumê com moldura dourada, placa de madeira do comandante, botões com profundidade (ouro para as ações principais, verde-rio para as secundárias), título com brilho que passeia, passos que entram suavemente e alvos de toque maiores no celular.
+- **Cinema na cena 3D:** halo de sol (vira luar de noite), luz de preenchimento quente nas sombras, três véus de bruma derivando sobre o rio e um grau cinematográfico de vinheta sobre a imagem. Tudo some sozinho no perfil Leve.
+- **Carimbó original no menu:** curimbó grave na marcação, dois tambores de repique/virada, maracá, milheiro, reco-reco, banjo (corda pinçada) e flauta de bambu — composição própria, sintetizada no jogo, sem gravação de terceiros. Na vitória toca o carimbó de festa.
+- **Paisagem sonora da mata por hora do dia:** manhã, tarde e noite com araponga, cricrió, uirapuru, arara, guariba, sapos, grilos, cigarras, igarapé, jacaré, boto-vermelho (cliques de ecolocalização) e tucuxi (assobios). A cama muda conforme a noite avança na viagem.
+- **Desempenho adaptativo de verdade:** o jogo mede a média **e a cauda (p95)** dos quadros, com histerese e 4 s de espera antes de mudar de degrau; a sombra do sol passa a ser refeita em cadência (todo quadro na Alta, 1 em 2 na Média, 1 em 3 no Leve); as partículas (respingos e esteiras) diminuem junto com o perfil; a mata só é reordenada 1 em cada 3 quadros no Leve e o laço principal não cria lixo para o coletor.
+- **Diagnóstico novo:** `teste.desempenho()` (média, cauda, perfil de sombra, partículas) e `teste.audio()` (carimbó, festa, paisagem em curso).
+
 ## 🔧 Check-up final da 1.0
 
 Antes do lançamento, o jogo passou por revisão completa (5 temas, menu, ajustes, pausa, vitória/derrota, embarcações-base e temáticas, Premium x normal): **nenhum erro de execução encontrado** — sem erros no console, imagens quebradas ou travamentos. Estatísticas de renderização e memória conferidas em todos os temas; o `montar.py` público do repositório foi corrigido para gerar a versão gratuita corretamente (`PREMIUM=false` fixo, sem arquivo Premium).
