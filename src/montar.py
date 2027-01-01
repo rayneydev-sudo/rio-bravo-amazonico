@@ -297,6 +297,97 @@ body.leve #grade::after{display:none}
 }
 body.leve .card,body.leve #menu .card,body.leve .bilhete,body.leve #placa{backdrop-filter:none;-webkit-backdrop-filter:none}
 </style>
+
+<style id="cine-v11-ui">
+/* ==========================================================================
+   INTERFACE DE JOGO (v1.1) — o HUD, os controles, a chegada e a história
+   no mesmo vidro-e-ouro do menu. Só estilo: nenhuma medida que o JS controla
+   (transform do manete, da boia e do barquinho) é tocada aqui.
+   ========================================================================== */
+/* ---------- HUD do topo ---------- */
+#hud{background:linear-gradient(180deg,rgba(10,32,26,.82),rgba(4,14,12,.9));border:1px solid rgba(255,214,140,.22);
+  border-radius:18px;padding:11px 15px 13px;box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#hud::before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;border-radius:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,214,140,.7),transparent)}
+#hud div.l{font-variant-numeric:tabular-nums;letter-spacing:.4px}
+#pts{background:linear-gradient(180deg,#fff2c4,#ffd23f 55%,#f0a72a);-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}
+#vidas{color:#ff8b8b;text-shadow:0 1px 0 rgba(0,0,0,.6),0 0 16px rgba(255,80,80,.35)}
+#trilho{border-radius:11px;box-shadow:inset 0 2px 8px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.1);border:1px solid rgba(0,0,0,.4)}
+#barra{background:linear-gradient(90deg,rgba(255,255,255,0),#ffe9a8 70%,#fff);box-shadow:0 0 12px rgba(255,225,150,.8)}
+#viajante svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.rota{font-variant-numeric:tabular-nums;color:#e9f3ec}
+.rota b{color:var(--ouro3);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+
+/* ---------- leme analógico: cara de roda de madeira ---------- */
+#analogBase{background:
+  radial-gradient(circle at 50% 32%,rgba(255,255,255,.16),rgba(6,20,16,.9) 70%),
+  repeating-conic-gradient(from 0deg,rgba(255,214,140,.06) 0deg 12deg,transparent 12deg 30deg);
+  border:2px solid rgba(255,214,140,.5);
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.7),0 0 0 4px rgba(0,0,0,.32),0 8px 22px rgba(0,0,0,.5),0 0 26px rgba(255,180,60,.14)}
+#analogBase::before{background:linear-gradient(90deg,rgba(255,214,140,.1),rgba(255,214,140,.55),rgba(255,214,140,.1));height:2px}
+#analogBase::after{border-color:rgba(255,214,140,.28)}
+#analogManete{background:radial-gradient(circle at 42% 32%,#fff6d8,#ffcf4d 46%,#c9821a 100%);
+  border:2px solid rgba(120,70,0,.55);box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.8),0 0 18px rgba(255,190,70,.45)}
+#analogico span{color:var(--ouro3);letter-spacing:2px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+
+/* ---------- acelerador ---------- */
+#acel{background:linear-gradient(180deg,rgba(10,32,26,.86),rgba(4,14,12,.92));border:1px solid rgba(255,214,140,.24);
+  border-radius:20px;box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+#trilha{box-shadow:inset 0 2px 8px rgba(0,0,0,.7);border:1px solid rgba(0,0,0,.45)}
+#manete{background:linear-gradient(180deg,#fffdf4,#e9dfc6);border:2px solid #ffd23f;
+  box-shadow:0 3px 8px rgba(0,0,0,.65),inset 0 1px 0 #fff,0 0 14px rgba(255,190,70,.4)}
+#velBarra{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+#velFill{background:linear-gradient(90deg,#5ce07a,#b6ff6a);box-shadow:0 0 10px rgba(140,255,120,.7)}
+#marcha{color:var(--ouro3);letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#kmh{font-variant-numeric:tabular-nums;color:#eaf7ee;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+
+/* ---------- recado do rio (toast) ---------- */
+#aviso{background:linear-gradient(180deg,#ffe083,#ffc23c 55%,#e79a1c);color:#241502;
+  border:1px solid rgba(120,70,0,.5);border-radius:14px;padding:11px 14px;letter-spacing:.3px;
+  box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 26px rgba(255,180,60,.28),inset 0 1px 0 rgba(255,255,255,.6);
+  text-shadow:0 1px 0 rgba(255,255,255,.35)}
+
+/* ---------- história: prólogo, final e falas ---------- */
+#prologo,#falas{background:linear-gradient(180deg,rgba(8,26,22,.92),rgba(3,12,10,.96));
+  border:1px solid rgba(255,214,140,.26);border-radius:22px;
+  box-shadow:0 26px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#falas p{color:#f3ecda;line-height:1.45;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#falas p:first-of-type::first-letter{font-size:1.9em;line-height:.9;color:var(--ouro);padding-right:2px}
+#prologo button,#falas button{background:linear-gradient(180deg,#ffd95a,#ffb32e 55%,#e1891a)!important;color:#231502!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.35)!important;border-color:rgba(120,70,0,.55)!important;
+  box-shadow:0 3px 0 #a5600d,0 10px 22px rgba(255,150,30,.28),inset 0 1px 0 rgba(255,255,255,.6)!important}
+
+/* ---------- chegada: festa de porto ---------- */
+#fim .card{background:linear-gradient(180deg,rgba(10,30,24,.9),rgba(4,14,12,.95))}
+#fim.vit .card{box-shadow:0 26px 70px rgba(0,0,0,.66),0 0 0 1px rgba(255,214,140,.5),0 0 60px rgba(255,170,50,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+#fim h1,#fim.vit #tit{color:var(--ouro3);text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 32px rgba(255,180,70,.5)}
+#fim .boia{background:linear-gradient(180deg,#ffe27a,#ffb43a 60%,#e08f14)!important;color:#241503!important;
+  border:1px solid rgba(120,70,0,.5)!important;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)!important}
+#fim .boia.ganha{box-shadow:0 0 0 2px rgba(255,240,180,.8),0 0 26px rgba(255,200,80,.6),inset 0 1px 0 rgba(255,255,255,.7)!important}
+#fim:not(.vit) h1,#fim:not(.vit) #tit{color:#ffb0a0;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 26px rgba(255,80,60,.4)}
+
+/* ---------- equilíbrio (Impossível) ---------- */
+#equil{background:linear-gradient(180deg,rgba(10,32,26,.86),rgba(4,14,12,.92));
+  border:1px solid rgba(255,214,140,.3);border-radius:14px;box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
+
+/* ---------- conquistas / listas ---------- */
+.lista button{background:linear-gradient(180deg,rgba(20,58,46,.95),rgba(9,30,24,.95))!important}
+.lista button.on{background:linear-gradient(180deg,#ffe27a,#ffb43a 60%,#e08f14)!important;color:#241503!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.4)!important}
+#conqs .card,#carimbos .card{backdrop-filter:blur(10px)}
+
+/* ---------- telas pequenas: HUD mais enxuto e controles maiores ---------- */
+@media (max-width:480px){
+  #hud{padding:9px 12px 11px;border-radius:16px}
+  #analogBase{width:120px;height:120px}
+  #acel{width:74px}
+  #aviso{top:150px;font-size:14px}
+}
+body.leve #hud,body.leve #acel,body.leve #prologo,body.leve #falas{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 22px rgba(0,0,0,.5)}
+body.leve #pts{filter:none}
+</style>
 </head><body><script>try{var t=localStorage.getItem('parintins-tema');if(/^(original|zumbi|halloween|macacos|natal)$/.test(t))document.body.classList.add('tema-'+t)}catch(e){}</script>
 <div id="grade" aria-hidden="true"></div>
 <div id="hud" hidden><div class="l"><span id="pts"></span><span id="vidas"></span></div><div id="trilho"><div class="ondas"></div><div id="barra"></div><em>⚓</em><div id="viajante"><svg viewBox="0 0 60 42" width="38"><path d="M4 30h52l-7 10H11z" fill="#fff"/><path class="boi" d="M5 33h49l-2 3H8z"/><path d="M13 20h32v10H13z" fill="#f4f1e8"/><path class="boi" d="M11 18h36v3H11zM24 3h5v7h-5z"/><path d="M19 11h20v7H19z" fill="#fff"/><path class="boi" d="M17 9h24v3H17z"/><path d="M16 23h4v4h-4zM24 23h4v4h-4zM32 23h4v4h-4zM22 13h3v3h-3zM29 13h3v3h-3z" fill="#1c3a52"/></svg></div></div><div class="rota"><span id="de"></span><b id="pct">0%</b><span id="para"></span></div><div id="equil" hidden><div id="onda"></div><div id="regua"><i id="ponteiro"></i></div></div></div>

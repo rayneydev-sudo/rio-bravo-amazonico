@@ -45,6 +45,8 @@ Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e l
 - **Menu cinematográfico** de vidro e madeira, com halo de sol, bruma sobre o rio e grau de cinema na imagem
 - **Carimbó original no menu** (curimbó, maracá, milheiro, reco-reco, banjo e flauta) e **paisagem sonora amazônica por hora do dia** — araponga, cricrió, uirapuru, arara, guariba, sapos, grilos, boto-vermelho e tucuxi
 - **Desempenho adaptativo**: mede a média e a cauda dos quadros e ajusta sombra, resolução e partículas sozinho
+- **HUD e controles** no mesmo acabamento de vidro e madeira do menu, com leme em forma de roda e velocímetro digital
+- **Rio com vida própria**: voadeira passando, tuiuiú, madeira estalando, insetos da noite, remo na água e o sopro do boto quando ele salta
 
 Detalhes completos em [ATUALIZACAO-1.0.md](ATUALIZACAO-1.0.md).
 
@@ -88,6 +90,18 @@ SDK_BT=<build-tools> ANDROID_JAR=<android.jar> CHAVE=<chave.jks> SENHA_ARQ=<senh
 | `src/gente.js` | Personagens |
 | `src/montar.py` | Monta o HTML único |
 | `android/` | Aplicativo Android |
+
+## 🧪 Testes
+
+O repositório traz verificações que rodam sem navegador:
+
+```sh
+python3 ferramentas/validar-html.py      # HTML, CSS e sintaxe do JS
+node ferramentas/teste-sons.mjs          # os 89 sons (NaN, silêncio, estouro, tempo)
+node ferramentas/teste-headless.js --longo   # roda o jogo (jsdom + WebGL falso)
+```
+
+Detalhes em [ferramentas/LEIA-ME.md](ferramentas/LEIA-ME.md).
 
 ## 🧰 Tecnologias
 

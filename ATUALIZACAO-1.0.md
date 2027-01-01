@@ -54,11 +54,27 @@ Cada tema (exceto o Rio Amazônico) ganhou uma embarcação própria, com desemp
 - **Desempenho adaptativo de verdade:** o jogo mede a média **e a cauda (p95)** dos quadros, com histerese e 4 s de espera antes de mudar de degrau; a sombra do sol passa a ser refeita em cadência (todo quadro na Alta, 1 em 2 na Média, 1 em 3 no Leve); as partículas (respingos e esteiras) diminuem junto com o perfil; a mata só é reordenada 1 em cada 3 quadros no Leve e o laço principal não cria lixo para o coletor.
 - **Diagnóstico novo:** `teste.desempenho()` (média, cauda, perfil de sombra, partículas) e `teste.audio()` (carimbó, festa, paisagem em curso).
 
+## 🖥️ Revisão da interface de jogo
+
+- **HUD** em vidro com fio dourado, pontos em degradê, vidas com brilho vermelho e barra de progresso luminosa.
+- **Leme analógico** com cara de roda de madeira (aro dourado, raios, manete em relevo) e **acelerador** em vidro com manete de metal e velocímetro tabular.
+- **Recado do rio** (toast) em placa dourada, **história** em pergaminho de vidro com capitular dourada, **chegada** com moldura de festa e boias douradas, e medidor de equilíbrio do modo Impossível no mesmo acabamento.
+
+## 🌊 O rio com vida própria
+
+- **Seis sons novos**: tuiuiú, voadeira passando longe (com o tom caindo ao se afastar), madeira estalando no casco, insetos da noite (em loop), boto respirando na superfície e remo entrando na água.
+- **Eventos**: de vez em quando uma voadeira cruza o rio durante a viagem, e cada salto de boto vem com o sopro na superfície.
+- Os temas de terror e o Natal ganharam camadas de bicho e de casco (insetos, guariba, arara, madeira) em vez de só os sons do tema.
+
+## 🧰 Ferramentas de teste no repositório
+
+- `ferramentas/validar-html.py`, `ferramentas/teste-sons.mjs` e `ferramentas/teste-headless.js` (jsdom + WebGL falso): validam HTML/CSS/JS, os 89 sons e a execução real do jogo sem precisar de navegador. Instruções em `ferramentas/LEIA-ME.md`.
+
 ## 🔧 Check-up final da 1.0
 
 Antes do lançamento, o jogo passou por revisão completa (5 temas, menu, ajustes, pausa, vitória/derrota, embarcações-base e temáticas, Premium x normal): **nenhum erro de execução encontrado** — sem erros no console, imagens quebradas ou travamentos. Estatísticas de renderização e memória conferidas em todos os temas; o `montar.py` público do repositório foi corrigido para gerar a versão gratuita corretamente (`PREMIUM=false` fixo, sem arquivo Premium).
 
 ## 📱 Android
 
-- `versionCode` **54** · `versionName` **1.0** (normal e Premium).
+- `versionCode` **55** · `versionName` **1.0** (normal e Premium).
 - Nenhuma permissão nova. Continua funcionando **sem internet** (o único acesso externo é o link da página de compra do Premium, só na versão normal).
