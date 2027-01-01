@@ -1,6 +1,6 @@
-# 🚢 Rio Bravo Amazônico
+# 🚢 Rio Bravo Amazônico v1.0
 
-**Versão 1.5** · Jogo 3D de navegação fluvial pelo Baixo Amazonas, feito para celular.
+**Versão 1.0** · Jogo 3D de navegação fluvial pelo Baixo Amazonas, feito para celular.
 
 Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e leve sua embarcação de porto em porto, de Parintins a Boa Vista do Ramos.
 
@@ -32,7 +32,7 @@ Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e l
 
 **Controles:** arraste o dedo para guiar o barco, use a alavanca de velocidade e o **leme analógico** no canto da tela (ligável/desligável nos Ajustes). No computador, use as setas ou as teclas A e D.
 
-## 🚀 Novidades da versão 1.5
+## 🚀 O que tem na versão 1.0
 
 - **Leme analógico** na tela (adeus, setinhas ◀ ▶), com sensibilidade ajustável
 - **Mapa geográfico real** do Baixo Amazonas, com as 6 cidades em suas posições verdadeiras
@@ -43,9 +43,9 @@ Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e l
 - **Embarcação temática por tema**: O Sobrevivente 🧟, Navio Fantasma Verde 🎃, Destroço dos Macacos 🦍 e Barco-Presente do Natal 🎄 (desempenho de navio, 5 vidas; libera ao zerar o tema na versão gratuita)
 - **Portos em ruínas** nos temas apocalípticos (Zumbi e Macacos): soldados, barricadas e silêncio em vez de festa
 
-Detalhes completos em [ATUALIZACAO-1.5.md](ATUALIZACAO-1.5.md).
+Detalhes completos em [ATUALIZACAO-1.0.md](ATUALIZACAO-1.0.md).
 
-![Menu da versão 1.5 com o mapa geográfico](docs/menu-v15.jpg)
+![Menu da versão 1.0 com o mapa geográfico](docs/menu-v10.jpg)
 
 ## 💎 Versão Premium
 

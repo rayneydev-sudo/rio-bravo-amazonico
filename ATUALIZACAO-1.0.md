@@ -1,6 +1,6 @@
-# 🚀 Atualização 1.0 → 1.5 (versionCode 53 → 54)
+# 🚀 Versão 1.0 — o que ela trouxe (versionCode 54)
 
-Resumo de tudo o que mudou entre a **versão 1.0 (vc53)** e a **versão 1.5 (vc54)** do Rio Bravo Amazônico.
+Resumo de tudo o que entrou na **versão 1.0** do Rio Bravo Amazônico — a primeira versão finalizada do jogo, distribuída como `versionCode 54` e publicada em `rio-bravo-amazonico-v1.0.html`.
 
 ## 🎮 Controles e jogabilidade
 
@@ -18,7 +18,7 @@ Resumo de tudo o que mudou entre a **versão 1.0 (vc53)** e a **versão 1.5 (vc5
 ## 🎨 Gráficos e desempenho
 
 - **Qualidade gráfica em 4 níveis** (Auto, Alta, Média, Leve), acessível tanto no menu quanto na pausa, com salvamento automático:
-  - **Leve:** idêntica à versão 1.0.
+  - **Leve:** prioriza a fluidez em aparelhos mais fracos (visual mais simples).
   - **Média:** intermediária (resolução, água, sombras, matas e ambiente 3D reforçados).
   - **Alta:** aprimoramento pesado em direção ao hiper-realismo (pixels até o DPR do aparelho, água 1024, sombras 2048, mais matas e fog mais distante).
   - **Auto:** escolhe o perfil conforme a fluidez medida em tempo real.
@@ -45,11 +45,11 @@ Cada tema (exceto o Rio Amazônico) ganhou uma embarcação própria, com desemp
   - **Macacos:** torres de vigia e patrulhas com lanças; humanos escondidos.
 - Sem sons de comemoração nesses temas (botão de silêncio, sem fogos de artifício).
 
-## 🔧 Check-up final da 1.5
+## 🔧 Check-up final da 1.0
 
 Antes do lançamento, o jogo passou por revisão completa (5 temas, menu, ajustes, pausa, vitória/derrota, embarcações-base e temáticas, Premium x normal): **nenhum erro de execução encontrado** — sem erros no console, imagens quebradas ou travamentos. Estatísticas de renderização e memória conferidas em todos os temas; o `montar.py` público do repositório foi corrigido para gerar a versão gratuita corretamente (`PREMIUM=false` fixo, sem arquivo Premium).
 
 ## 📱 Android
 
-- `versionCode` 53 → **54** · `versionName` 1.0 → **1.5** (normal e Premium).
+- `versionCode` **54** · `versionName` **1.0** (normal e Premium).
 - Nenhuma permissão nova. Continua funcionando **sem internet** (o único acesso externo é o link da página de compra do Premium, só na versão normal).
