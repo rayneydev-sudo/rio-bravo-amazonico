@@ -42,6 +42,9 @@ Assuma o leme, desvie de troncos, jacarés e outros barcos, recolha estrelas e l
 - **Fumaça preta** do motor após esforço contínuo
 - **Embarcação temática por tema**: O Sobrevivente 🧟, Navio Fantasma Verde 🎃, Destroço dos Macacos 🦍 e Barco-Presente do Natal 🎄 (desempenho de navio, 5 vidas; libera ao zerar o tema na versão gratuita)
 - **Portos em ruínas** nos temas apocalípticos (Zumbi e Macacos): soldados, barricadas e silêncio em vez de festa
+- **Menu cinematográfico** de vidro e madeira, com halo de sol, bruma sobre o rio e grau de cinema na imagem
+- **Carimbó original no menu** (curimbó, maracá, milheiro, reco-reco, banjo e flauta) e **paisagem sonora amazônica por hora do dia** — araponga, cricrió, uirapuru, arara, guariba, sapos, grilos, boto-vermelho e tucuxi
+- **Desempenho adaptativo**: mede a média e a cauda dos quadros e ajusta sombra, resolução e partículas sozinho
 
 Detalhes completos em [ATUALIZACAO-1.0.md](ATUALIZACAO-1.0.md).
 

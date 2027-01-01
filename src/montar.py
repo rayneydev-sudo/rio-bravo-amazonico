@@ -157,7 +157,148 @@ body h1,body h1 small,#placa b,.faixa,#carregando>b,#menu p.t,#embarcar,#jogar,#
 body h1{letter-spacing:1px}body.tema-zumbi h1,body.tema-zumbi #menu h1{font-size:22px!important}body.tema-zumbi #placa b,body.tema-zumbi #portoNome,body.tema-zumbi #temaNome,body.tema-zumbi #prox,body.tema-zumbi #embarcar{font-size:14px!important}body.tema-macacos h1,body.tema-macacos #menu h1{font-size:20px!important}body.tema-halloween #menu h1{font-size:28px!important}
 body.tema-zumbi #menu .card,body.tema-zumbi #menu .card button{line-height:1.12}body.tema-zumbi #menu h1{font-size:19px!important;margin:2px 0!important}body.tema-zumbi #temaNome{font-size:11px!important;margin:1px 0!important}body.tema-zumbi #verTemas{padding-top:8px;padding-bottom:8px}body.tema-zumbi #bilhete{padding-top:5px;padding-bottom:5px}
 #falas p{font-family:var(--titulo),Georgia,serif!important;font-style:normal!important}body.tema-macacos #falas p{font-size:15px}
-</style></head><body><script>try{var t=localStorage.getItem('parintins-tema');if(/^(original|zumbi|halloween|macacos|natal)$/.test(t))document.body.classList.add('tema-'+t)}catch(e){}</script>
+</style>
+<style id="cine-v11">
+/* ==========================================================================
+   RIO BRAVO AMAZÔNICO 1.0 — camada cinematográfica (v1.1)
+   Fim de tarde dourado, vidro fumê, madeira e corda. Só estilo: nada aqui
+   mexe na estrutura da tela nem no tamanho dos textos de cada tema.
+   ========================================================================== */
+:root{
+  --ouro:#ffd23f;--ouro2:#ffb03a;--ouro3:#fff2c4;
+  --verde:#0b2b22;--verde2:#123f31;--agua:#1c5f6b;
+  --texto:#f6f1e2;--texto2:#cfe3d8;
+  --sombra:0 22px 70px rgba(0,0,0,.62);
+  --vidro:linear-gradient(180deg,rgba(12,34,28,.86),rgba(4,14,12,.92));
+  --borda:1px solid rgba(255,210,140,.26);
+  --rc:22px;
+}
+body.tema-zumbi{--ouro:#d6e86a;--ouro2:#a8c94a;--verde:#101a10;--verde2:#1c2a18}
+body.tema-halloween{--ouro:#ffb84d;--ouro2:#ff8a2b;--verde:#1a1024;--verde2:#2a1738}
+body.tema-macacos{--ouro:#ffd98a;--ouro2:#e0a94a;--verde:#14231a;--verde2:#22351f}
+body.tema-natal{--ouro:#ffe08a;--ouro2:#ff5f5f;--verde:#0d2018;--verde2:#123a2a}
+
+/* ---------- a foto do rio ganha um respiro de cinema ---------- */
+body{background:#0a1512;color:var(--texto)}
+#carregando{background-color:#0a1512}
+#carregando>b{letter-spacing:1.5px;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 34px rgba(255,190,90,.45);animation:cineSobe .9s cubic-bezier(.2,.8,.2,1) both}
+#carregando span{letter-spacing:.3px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#carregando .base{box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.14);border:1px solid rgba(255,214,140,.22)}
+#carregando i{box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+#carregando i b{background:linear-gradient(90deg,var(--ouro2),var(--ouro),var(--ouro3));box-shadow:0 0 14px rgba(255,190,80,.7)}
+#carregando::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:0;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(255,180,90,.18),transparent 55%),radial-gradient(100% 80% at 50% 100%,rgba(0,0,0,.55),transparent 60%)}
+@keyframes cineSobe{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---------- vidro fumê: placas, cartões e bilhetes ---------- */
+.card,#menu .card,#pausado .card,#fim .card,#placa,.bilhete,.base,#temas .tema,.lista button,.mapaNav button{
+  background:var(--vidro);border:var(--borda);border-radius:var(--rc);
+  box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.5);
+  backdrop-filter:blur(12px) saturate(1.14);-webkit-backdrop-filter:blur(12px) saturate(1.14)}
+#menu .card,#pausado .card,#fim .card{position:relative;overflow:hidden}
+#menu .card::after,#pausado .card::after,#fim .card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.1),transparent 32%,transparent 68%,rgba(255,190,90,.08));opacity:.9}
+#menu .card::before,#pausado .card::before,#fim .card::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,214,140,.75),transparent)}
+
+/* ---------- títulos ---------- */
+#menu h1,#fim h1,h1{color:var(--ouro);text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 30px rgba(255,180,80,.38)}
+#menu h1{letter-spacing:1.2px;
+  background:linear-gradient(100deg,var(--ouro) 0%,var(--ouro3) 28%,var(--ouro) 46%,var(--ouro2) 72%,var(--ouro) 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(255,180,80,.35));
+  animation:cineBrilho 9s linear infinite;text-shadow:none}
+@keyframes cineBrilho{from{background-position:0% 50%}to{background-position:250% 50%}}
+body.leve #menu h1{animation:none;color:var(--ouro);-webkit-text-fill-color:currentColor;background:none}
+#menu p.t,.confTitulo,#pausado .confTitulo{color:var(--ouro3);letter-spacing:.6px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#menu p,#pausado p{color:var(--texto2)}
+#menu .autor,.card .autor{color:rgba(207,227,216,.72);letter-spacing:.4px}
+
+/* ---------- botões: madeira e ouro, com profundidade ---------- */
+body button{position:relative;border:1px solid rgba(0,0,0,.45)!important;border-radius:14px;
+  background:linear-gradient(180deg,#2f8f5b,#1d6a42 58%,#155335);color:#fff;font-weight:700;
+  text-shadow:0 1px 0 rgba(0,0,0,.45);box-shadow:0 3px 0 #0e3a24,0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .12s ease,box-shadow .12s ease,filter .18s ease;min-height:44px}
+body button:active{transform:translateY(2px);box-shadow:0 1px 0 #0e3a24,0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+body button:hover{filter:brightness(1.07)}
+body button:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+#jogar,#embarcar,.zarpar button,.bilhete button,#prox,#segue,#repetir,#de_novo,#registrar{
+  background:linear-gradient(180deg,#ffd95a,#ffb32e 55%,#e1891a)!important;color:#231502!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.35)!important;border-color:rgba(120,70,0,.55)!important;
+  box-shadow:0 3px 0 #a5600d,0 10px 22px rgba(255,150,30,.28),inset 0 1px 0 rgba(255,255,255,.6)!important}
+#jogar{font-size:20px;letter-spacing:.6px}
+#verTemas,#verconq,#verAjustes,#sairJogo,.rodape button{background:linear-gradient(180deg,#1d5a6b,#123f4d 60%,#0d303a)!important;
+  box-shadow:0 3px 0 #08222a,0 8px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)!important}
+#som,#btPausa{border-radius:12px!important;background:rgba(6,20,16,.7)!important;border:1px solid rgba(255,214,140,.32)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.op button,.op.config button,.timao button{background:linear-gradient(180deg,rgba(28,80,62,.95),rgba(14,48,38,.95))!important;
+  box-shadow:0 2px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.08)!important}
+.op button.on,.op.config button.on{background:linear-gradient(180deg,#ffe27a,#ffb43a 60%,#e08f14)!important;color:#241503!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.4)!important;box-shadow:0 2px 0 #96590a,0 0 22px rgba(255,180,60,.45),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.op button.trancado{filter:grayscale(.7) brightness(.75)}
+
+/* ---------- a placa de madeira do comandante ---------- */
+#placa{background:
+  repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
+  linear-gradient(180deg,#8a5a2f,#6d4322 55%,#4b2c14)!important;
+  border:1px solid rgba(255,214,140,.4)!important;border-radius:16px!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,170,.3),inset 0 -2px 6px rgba(0,0,0,.5)!important}
+#placa b{color:var(--ouro3);text-shadow:0 2px 0 rgba(0,0,0,.55)}
+#placa i{color:var(--ouro)}
+
+/* ---------- mapa do Baixo Amazonas ---------- */
+#mapa{border-radius:18px;background:radial-gradient(120% 100% at 50% 0%,rgba(12,40,48,.55),rgba(4,14,16,.6));
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.4);border:1px solid rgba(255,214,140,.16);padding:2px}
+#mapa .rioAmazonas{filter:drop-shadow(0 0 6px rgba(120,220,255,.55))}
+#mapa text{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+#mapa [data-fase] .bola{filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+#mapa [data-fase].prox .bola{stroke:var(--ouro);stroke-width:4}
+.mapaNav button{font-size:12px;padding:10px 12px;background:linear-gradient(180deg,rgba(18,60,72,.95),rgba(9,34,42,.95))!important}
+
+/* ---------- seleção de tema / embarcação ---------- */
+#temas .tema{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+#temas .tema.on{transform:translateY(-2px);border-color:rgba(255,214,140,.85)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.55),0 0 0 1px rgba(255,214,140,.5),0 0 28px rgba(255,180,60,.3)!important}
+
+/* ---------- passos do menu entram com suavidade ---------- */
+#passo0:not([hidden]),#passo1:not([hidden]),#passo2:not([hidden]),#passo3:not([hidden]),#passo4:not([hidden]),#passo5:not([hidden]){
+  animation:cinePasso .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cinePasso{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- grau cinematográfico sobre a cena 3D ---------- */
+#grade{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(118% 90% at 50% 46%,rgba(0,0,0,0) 44%,rgba(4,10,10,.30) 80%,rgba(2,6,7,.52) 100%),
+    linear-gradient(180deg,rgba(255,186,104,.11),rgba(255,150,60,0) 17%),
+    linear-gradient(0deg,rgba(8,30,28,.24),rgba(8,30,28,0) 19%)}
+#grade::after{content:"";position:absolute;inset:0;opacity:.5;
+  background:radial-gradient(72% 46% at 50% 6%,rgba(255,204,140,.20),rgba(255,204,140,0) 72%)}
+body.leve #grade{background:radial-gradient(120% 90% at 50% 46%,transparent 52%,rgba(3,8,8,.4) 100%)}
+body.leve #grade::after{display:none}
+
+/* a interface fica sempre acima do grau */
+.tela,#hud,#som,#btPausa,#analogico,#acel,#aviso,#pausado,#fim,#prologo,#menu,#equil,#falas{position:relative;z-index:3}
+#aviso,#prologo,#pausado,#fim{z-index:6}
+
+/* ---------- telemóvel: mais respiro nos toques ---------- */
+@media (max-width:480px){
+  .card,#menu .card{padding:16px 15px!important;border-radius:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #menu .card::after{display:none}
+  body button{min-height:46px}
+  .op button,.op.config button{padding:12px 10px}
+  #menu .card{max-width:94vw}
+  .bilhete{gap:8px}
+}
+/* ---------- respeitar quem pediu menos animação ---------- */
+@media (prefers-reduced-motion:reduce){
+  #passo0:not([hidden]),#passo1:not([hidden]),#passo2:not([hidden]),#passo3:not([hidden]),#passo4:not([hidden]),#passo5:not([hidden]),#carregando>b{animation:none}
+  body button{transition:none}
+  #temas .tema.on{transform:none}
+}
+body.leve .card,body.leve #menu .card,body.leve .bilhete,body.leve #placa{backdrop-filter:none;-webkit-backdrop-filter:none}
+</style>
+</head><body><script>try{var t=localStorage.getItem('parintins-tema');if(/^(original|zumbi|halloween|macacos|natal)$/.test(t))document.body.classList.add('tema-'+t)}catch(e){}</script>
+<div id="grade" aria-hidden="true"></div>
 <div id="hud" hidden><div class="l"><span id="pts"></span><span id="vidas"></span></div><div id="trilho"><div class="ondas"></div><div id="barra"></div><em>⚓</em><div id="viajante"><svg viewBox="0 0 60 42" width="38"><path d="M4 30h52l-7 10H11z" fill="#fff"/><path class="boi" d="M5 33h49l-2 3H8z"/><path d="M13 20h32v10H13z" fill="#f4f1e8"/><path class="boi" d="M11 18h36v3H11zM24 3h5v7h-5z"/><path d="M19 11h20v7H19z" fill="#fff"/><path class="boi" d="M17 9h24v3H17z"/><path d="M16 23h4v4h-4zM24 23h4v4h-4zM32 23h4v4h-4zM22 13h3v3h-3zM29 13h3v3h-3z" fill="#1c3a52"/></svg></div></div><div class="rota"><span id="de"></span><b id="pct">0%</b><span id="para"></span></div><div id="equil" hidden><div id="onda"></div><div id="regua"><i id="ponteiro"></i></div></div></div>
 <button id="som"></button>
 <div id="aviso" hidden></div>
