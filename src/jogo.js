@@ -1348,8 +1348,8 @@ for(const s of[-1,1]){
  for(let n=0;n<9;n++){const off=30-n*21;
  const poe=(m,g,x,y,z,rx=0,ry=0,rz=0,e=1)=>(lotes.get(m)||lotes.set(m,[]).get(m)).push(place(g,x,y,z+off,rx,ry,rz,e));
  const haste=(m,a,b,r0,r1)=>{const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),g=new THREE.CylinderGeometry(r1,r0,d.length(),6);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));poe(m,g,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)};
- for(let i=0;i<42;i++){const x=s*rnd(6.75,5.65),z=rnd(10.5,-10.5),e=rnd(1.15,.55),q=rnd(3.14);for(const r of[q,q+1.57])poe(capimM,card,x,.05+e*.45+(Math.abs(x)-5.8)*.45,z,0,r,0,e)}
- for(let i=0;i<55;i++){const x=s*rnd(11,6.6),z=rnd(10.5,-10.5),e=rnd(.62,.28),y=Math.min(1.3,-.6+(Math.abs(x)-5.8)*.55),q=rnd(3.14);for(const r of[q,q+1.57])poe(capimM,card,x,y+e*.42,z,0,r,0,e)}
+ for(let i=0;i<42;i++){const x=s*rnd(7.6,6.55),z=rnd(10.5,-10.5),e=rnd(1.15,.55),q=rnd(3.14);for(const r of[q,q+1.57])poe(capimM,card,x,.05+e*.45+(Math.abs(x)-5.8)*.45,z,0,r,0,e)}
+ for(let i=0;i<55;i++){const x=s*rnd(11.6,7.2),z=rnd(10.5,-10.5),e=rnd(.62,.28),y=Math.min(1.3,-.6+(Math.abs(x)-5.8)*.55),q=rnd(3.14);for(const r of[q,q+1.57])poe(capimM,card,x,y+e*.42,z,0,r,0,e)}
  for(let k=0;k<3;k++){const x=s*rnd(6.9,6.1),z=rnd(9.5,-9.5);for(let i=0;i<9;i++){const px=x+rnd(.6,-.6),pz=z+rnd(.8,-.8),y=rnd(1.55,.75);haste(cipo,[x,.3,z],[px,y,pz],.025,.018);poe(aningaM,card,px,y+.12,pz,rnd(.1,-.9),rnd(6.29),rnd(.4,-.4),rnd(.75,.42))}}
  for(let k=0;k<2;k++){const x=s*rnd(8.6,6.8),z=rnd(9,-9)+(k?4:-4);for(let i=0;i<4;i++){const bx0=x+rnd(.25,-.25),bz=z+rnd(.25,-.25),h=rnd(5,3.3),tx=bx0+rnd(.9,-.9),tz=bz+rnd(.9,-.9);
    haste(acaiT,[bx0,.4,bz],[tx,h,tz],.07,.045);for(let f=0;f<7;f++){const g=new THREE.PlaneGeometry(.55,1.5,1,6),p=g.attributes.position;for(let j=0;j<p.count;j++){const u=(p.getY(j)+.75)/1.5;p.setXYZ(j,p.getX(j),u*.75-u*u*1.15,-u*1.35)}g.computeVertexNormals();poe(frondMat,g,tx,h,tz,0,f*.9+rnd(.4),0,rnd(1.1,.8))}
@@ -1367,6 +1367,14 @@ for(const s of[-1,1]){
  }
  const G=new THREE.Group();G.userData.lado=s;
  for(const[m,l]of lotes){const o=new THREE.Mesh(mergeGeometries(l),m);o.userData.alto=!BAIXO.includes(m);o.receiveShadow=true;o.frustumCulled=false;G.add(o)}
+ /* o barro da beira: uma faixa chapada acima da linha da água, com um fio mais escuro
+    no encontro com o rio. Sem ela a margem era só capim saindo da água — casa e bicho
+    ficavam escondidos atrás do capim, sem chão onde pisar. */
+ {const barro=mat({color:0x9a7f56,roughness:.95}),lodo=mat({color:0x6d5a3c,roughness:1});
+  const p1=new THREE.Mesh(new THREE.PlaneGeometry(3.1,LEN+2,1,1),barro);
+  p1.rotation.x=-Math.PI/2;p1.position.set(s*6.35,.06,0);p1.userData.alto=true;p1.receiveShadow=true;p1.frustumCulled=false;G.add(p1);
+  const p2=new THREE.Mesh(new THREE.PlaneGeometry(.8,LEN+2,1,1),lodo);
+  p2.rotation.x=-Math.PI/2;p2.position.set(s*5.05,.045,0);p2.userData.alto=true;p2.receiveShadow=true;p2.frustumCulled=false;G.add(p2)}
  const G2=G.clone();G2.userData.lado=s;
  scene.add(G);scene.add(G2);faixas.push({a:G,b:G2,lado:s})}
 /* palafitas de ribeirinhos, com canoa e morador que acena */
@@ -1385,7 +1393,7 @@ for(const[s,z0,cor]of[[-1,-14,0x2f7fb5],[1,-38,0x3f9a5c],[-1,-62,0xc4592f],[1,-8
  const canoa=mesh(new THREE.SphereGeometry(1,14,8,0,6.29,Math.PI/2,Math.PI/2),tab,-s*1.75,.2,-.4,C0);canoa.scale.set(.32,.22,1.15);canoa.material=mat({color:0x6a4a30,side:THREE.DoubleSide});
  funde(C0,canoa);povoa(C0,[{x:-s*.72,y:1.15,z:.75,h:.8,ry:0,modo:1,modelo:casas.length+2}]);
  const braco=new THREE.Group();
- C0.position.set(s*6.1,0,z0);C0.scale.setScalar(1.3);scene.add(C0);casas.push({g:C0,braco,jan,s,canoa})}
+ C0.position.set(s*5.85,0,z0);C0.scale.setScalar(1.3);scene.add(C0);casas.push({g:C0,braco,jan,s,canoa})}
 /* garças, tuiuiús e araras: um modelo por espécie, baseado nos animais reais */
 const pena=mat({color:T.ave?T.ave[0]:0xf7f7f2,roughness:.6,side:THREE.DoubleSide}),bicoA=mat({color:0xf2a81c,roughness:.45}),bicoP=mat({color:0x17181c,roughness:.35}),bicoC=mat({color:0xe9dcc0,roughness:.4}),pernaP=mat({color:0x191b1e,roughness:.6}),gargP=mat({color:0xd92323,roughness:.5});
 function ave(tipo){
@@ -1484,7 +1492,7 @@ function animaMata(dt,flow){vento.uT.value+=dt*(1+chuva);vento.uF.value=.04+chuv
    if(par.menu!==menuB){par.menu=menuB;
     for(const g of[a,b])for(const o of g.children)o.visible=!(menuB&&par.lado>0&&o.userData.alto)}}}
  for(const c of casas){anda(c.g);const z=c.g.position.z,perto=z>-22&&z<6;c.g.visible=livre(z,2)&&!(state==='menu'&&c.s>0&&z>-20&&z<14);c.braco.rotation.x=perto?Math.sin(t*9)*.7:2.8;c.jan.emissiveIntensity=noite*2.2+chuva*.4}
- for(const g of garcas){const u=g.userData;if(anda(g,30)){u.voo=0;u.s=Math.random()<.5?-1:1;u.x=u.s*rnd(5.0,4.55);u.y0=u.tipo==='tuiuiu'?.68:.54;g.position.x=u.x;g.position.y=u.y0;g.rotation.z=0}
+ for(const g of garcas){const u=g.userData;if(anda(g,30)){u.voo=0;u.s=Math.random()<.5?-1:1;u.x=u.s*rnd(4.95,4.5);u.y0=u.tipo==='tuiuiu'?.68:.54;g.position.x=u.x;g.position.y=u.y0;g.rotation.z=0}
   if(!u.voo&&state==='play'&&g.position.z>-17&&g.position.z<2){u.voo=.001;if(Math.abs(u.x-bxm)<4.5)somGarca()}
   const fq=u.tipo==='tuiuiu'?4.6:6.8,ap=(a,b,k)=>a+(b-a)*Math.min(1,k);
   if(u.voo){u.voo+=dt;const k=u.voo,planar=k>1.4&&Math.sin(t*.45+u.fase)>.55,amp=planar?.08:.8;
@@ -1659,7 +1667,7 @@ function animaBichos(dt,flow){
  const ap=(a,b,k)=>a+(b-a)*Math.min(1,k);
  for(const g of capivaras){const u=g.userData;
   g.position.z+=(u.fugindo?flow*.85:flow)*dt;
-  if(g.position.z>32){u.s=Math.random()<.5?-1:1;u.x=u.s*(7.3+Math.random()*.9);u.fugindo=false;g.position.set(u.x,-.6+(Math.abs(u.x)-5.8)*.55,g.position.z-189)}
+  if(g.position.z>32){u.s=Math.random()<.5?-1:1;u.x=u.s*(6.3+Math.random()*.7);u.fugindo=false;g.position.set(u.x,-.6+(Math.abs(u.x)-5.8)*.55,g.position.z-189)}
   if(!u.fugindo&&state==='play'&&g.position.z>-16&&g.position.z<6){u.fugindo=true;toca('capivara',.45,{rate:vario(.1)})} /* assustada, escorrega para a água */
   if(u.fugindo){u.x=ap(u.x,6.35*Math.sign(u.x),dt*1.4);g.position.x=u.x;g.position.y=ap(g.position.y,-.14,dt*2);
    for(const c of u.cabecas)c.rotation.x=ap(c.rotation.x,.18,dt*2.5); /* cabeça erguida, nadando */
@@ -2902,7 +2910,7 @@ window.teste.naTela=()=>{const v=new THREE.Vector3(),b=new THREE.Box3();
  return{camera:camera.position.toArray().map(v=>+v.toFixed(1)),giro:+camera.rotation.x.toFixed(2),
   margem:faixas.map(par=>par.a.children.map(o=>({m:o.material.map?'mapa':'cor',alto:!!o.userData.alto,t:Math.round(o.geometry.index?o.geometry.index.count/3:0),...mede(o)}))),
   casas:casas.map(c=>mede(c.g)),bichos:faixaBeira().map(g=>mede(g))}};
-window.teste.beira=()=>({casas:casas.filter(c=>c.g.visible).length,
+window.teste.beira=()=>({semPai:faixaBeira().filter(g=>!g.parent).length+"/"+casas.filter(c=>!c.g.parent).length,casas:casas.filter(c=>c.g.visible).length,
  bichos:faixaBeira().filter(g=>g&&g.visible).length,
  margem:faixas.filter(p=>p.a.visible).length,
  margemEmZ:faixas.map(p=>Math.round(p.a.position.z))});
