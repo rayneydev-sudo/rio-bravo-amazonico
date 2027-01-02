@@ -175,9 +175,35 @@ do desenho:
   na alta, nada mudou de propósito (aparelho forte mantém a mata inteira). CPU ficou
   **igual** — o ganho é de placa de vídeo, que é o que trava no celular.
 
-Ficaram mapeados, prontos para decidir: **impostores** (árvore distante como cartão
-pintado, 2 triângulos no lugar de ~400), **LOD por protótipo** (versão simplificada da
-mesma árvore), **oclusão por chunks** e **porta/bicho com detalhe só de perto**.
+### 🃏 Impostores: a árvore distante virou cartão pintado
+
+O truque que os jogos usam para render um milhão de árvores: só a árvore perto é
+de verdade; a de longe é uma figura. Aqui:
+
+- **A partir de 90 m** (no leve e no médio) a árvore deixa de ser dezenas de cartões
+  de copa e passa a ser **duas faces cruzadas** com a própria arte da copa pintada
+  numa textura — **4 triângulos** no lugar de ~95. A silhueta e a cor são as mesmas;
+  quem disfarça a troca é a névoa.
+- **Uma geometria só** para todos os protótipos (o tamanho da árvore entra na matriz
+  da instância) e **um lote por material**: no máximo 3 desenhos a mais por quadro.
+- **A troca acompanha o rio**: as instâncias do cartão são reescritas só quando o
+  conjunto muda (algumas vezes por segundo) — o resto do tempo o lote inteiro anda
+  com um número, como a mata já fazia.
+- **No turbo o cartão começa em 70 m.**
+
+**Resultado medido na mata** (mesma sonda, contando só o que está na frente da
+câmera): no médio **53.592 → 27.888 triângulos (−48%)**; no leve **26.868 → 16.652
+(−38%)**. Custo de CPU: **neutro** (perfil de 7 s, 3 rodadas de cada lado: 8.990 ms
+× 8.912 ms). A alta continua com a mata 3D inteira.
+
+### 🚀 Modo turbo no menu
+
+Botão novo nos ajustes (menu e pausa): liga de uma vez **impostores (a 70 m)**,
+**névoa em 106 m**, **sombra leve** e **reflexo da água a cada 6 quadros** — sem
+baixar a qualidade escolhida perto de você. Fica salvo no aparelho.
+
+Ficaram mapeados, ainda no bolso: **LOD por protótipo** (versão simplificada da
+mesma árvore) e **oclusão por chunks**.
 
 Ferramenta nova no repositório: `ferramentas/perfil.js` (grava um perfil de CPU de
 7 s de jogo) e as sondas `teste.cena()`, `teste.longe()` e `teste.pecas()`.
