@@ -54,6 +54,28 @@ Cada tema (exceto o Rio Amazônico) ganhou uma embarcação própria, com desemp
 - **Desempenho adaptativo de verdade:** o jogo mede a média **e a cauda (p95)** dos quadros, com histerese e 4 s de espera antes de mudar de degrau; a sombra do sol passa a ser refeita em cadência (todo quadro na Alta, 1 em 2 na Média, 1 em 3 no Leve); as partículas (respingos e esteiras) diminuem junto com o perfil; a mata só é reordenada 1 em cada 3 quadros no Leve e o laço principal não cria lixo para o coletor.
 - **Diagnóstico novo:** `teste.desempenho()` (média, cauda, perfil de sombra, partículas) e `teste.audio()` (carimbó, festa, paisagem em curso).
 
+## 🐞 Caça aos bugs (revisão completa do jogo)
+
+Revisão feita com um espião automático que percorre **todas as telas e botões**
+(simulador de navegador com WebGL e áudio falsos) e com checagem estática do
+código. O que foi encontrado e corrigido:
+
+| # | Bug | Efeito no jogo | Correção |
+|---|---|---|---|
+| 1 | `ReferenceError: olha is not defined` na câmera de saída do porto | **o jogo travava para sempre** ao zarpar de um porto diferente (por exemplo, na 2ª fase) | vetor reaproveitado `OLHA_SAIDA`/`olhaS` (e sem alocar por quadro) |
+| 2 | um erro em qualquer quadro matava o laço de animação | a tela congelava e nada mais respondia | o laço agora é protegido: o erro é registrado e o jogo continua |
+| 3 | `AudioContext` bloqueado no aparelho | a tela de abertura ficava presa e **o menu nunca aparecia** | áudio em modo de emergência (`quebrado: true` no diagnóstico) e o menu abre sempre |
+| 4 | `document.fonts.load` que nunca responde (WebView antiga) | jogo parado em "Preparando o rio…" | o jogo abre sozinho depois de 2,5 s |
+| 5 | WebGL bloqueado / aparelho sem 3D | abertura girando para sempre, sem explicação | mensagem clara + **"↻ Tentar de novo"** + detalhe técnico |
+| 6 | `#voltaPainel` e a placa do comandante herdavam `pointer-events: none` | botões não respondiam ao toque (travava no fim de fase) | `pointer-events: auto` nos botões fora dos cartões |
+| 7 | título do menu com `background-clip: text` | em navegador antigo o título ficava **invisível** | fallback dourado sólido via `@supports` |
+| 8 | história quebrada ao tocar em Jogar | menu não abria | se a história falhar, o menu abre direto |
+
+Também foi feita uma varredura de: IDs citados no código e ausentes no HTML
+(nenhum), IDs duplicados (nenhum), `localStorage` sem proteção (todos protegidos),
+CSS×HTML (nenhum seletor órfão), variáveis não declaradas (só o item 1) e
+vazamento de objetos na viagem.
+
 ## 🖥️ Revisão da interface de jogo
 
 - **HUD** em vidro com fio dourado, pontos em degradê, vidas com brilho vermelho e barra de progresso luminosa.

@@ -387,6 +387,15 @@ body.leve .card,body.leve #menu .card,body.leve .bilhete,body.leve #placa{backdr
 }
 body.leve #hud,body.leve #acel,body.leve #prologo,body.leve #falas{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 22px rgba(0,0,0,.5)}
 body.leve #pts{filter:none}
+/* navegador antigo sem recorte de texto: o título ficaria INVISÍVEL (transparente).
+   Aqui ele volta a ser dourado sólido — foi um dos motivos de "menu não apareceu". */
+@supports not ((background-clip:text) or (-webkit-background-clip:text)){
+  #menu h1,#pts{color:var(--ouro3)!important;-webkit-text-fill-color:var(--ouro3)!important;background:none!important}
+}
+/* BUG: as telas usam .tela{pointer-events:none} e só os .card devolvem o toque.
+   Botões que ficam FORA do cartão (▲ Voltar ao painel, placa do comandante)
+   herdavam "none" e não respondiam ao toque — no fim de fase isso travava o jogo. */
+#fim button,#menu button,#pausado button,#tchau button,#voltaPainel,#placa{pointer-events:auto}
 </style>
 </head><body><script>try{var t=localStorage.getItem('parintins-tema');if(/^(original|zumbi|halloween|macacos|natal)$/.test(t))document.body.classList.add('tema-'+t)}catch(e){}</script>
 <div id="grade" aria-hidden="true"></div>
@@ -461,5 +470,11 @@ _img = base64.b64encode(open(f'{root}/src/premium.jpg', 'rb').read()).decode()
 html = html.replace('__BTN_PREMIUM__', f'<button id="btnPremium" class="btn-premium"><img src="data:image/jpeg;base64,{_img}" alt="Ícone do app Rio Bravo Premium"><span>Versão Premium apenas R$5,00</span></button>')
 for t in ['original','zumbi','halloween','macacos','natal']:
     html = html.replace(f'__FOTO_{t}__', base64.b64encode(open(f'{root}/src/carregamento-{t}.jpg', 'rb').read()).decode())
+# ---- tela de abertura à prova de falhas: troca o bloco antigo pelo novo ----
+_ab = open(f'{root}/src/abertura.js', encoding='utf-8').read().replace(
+    '/*__BUNDLE__*/', js.replace('</script', '<\\/script'))
+_i = html.index('<script>/* dá tempo de desenhar')
+_j = html.index('</script></body></html>', _i) + len('</script>')
+html = html[:_i] + '<script>' + _ab + '</script>' + html[_j:]
 open(f'{root}/rio-bravo-amazonico-v1.0.html', 'w').write(html)
 print(len(html) // 1024, 'KB')

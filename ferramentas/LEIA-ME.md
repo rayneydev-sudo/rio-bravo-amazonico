@@ -32,6 +32,24 @@ Gera **todos** os sons (incluindo o carimbó e as paisagens) e confere: é
 `Float32Array`, não tem NaN/Inf, não está mudo, não estoura e não demora demais
 — o que pesa na tela de carregamento.
 
+## 3b. Varredura completa (acha bug de verdade)
+
+```sh
+node ferramentas/auditar.js      # percorre TODAS as telas e botões e reporta erro
+node ferramentas/teste-falhas.js # sem áudio / sem WebGL / fontes travadas
+```
+
+O `auditar.js` abre o jogo, percorre os 6 passos do menu, troca os 5 temas,
+mexe em qualidade/sensibilidade/controles, joga, pausa, vence, perde, avança de
+fase e volta ao menu — reportando qualquer exceção capturada. Foi assim que o
+`ReferenceError: olha is not defined` (que travava o jogo ao zarpar) apareceu.
+
+O `teste-falhas.js` simula aparelhos problemáticos e confirma que **o menu sempre
+aparece**, mesmo sem áudio, sem 3D ou com fontes que nunca carregam.
+
+> `ferramentas/fake-gl.js` guarda o WebGL/2D falso usado pelos três testes — se
+> um teste falhar "dentro do three.js", o problema costuma estar ali, não no jogo.
+
 ## 4. Rodar o jogo de verdade (headless)
 
 ```sh
@@ -59,3 +77,4 @@ Com o console aberto (ou pelo WebView), o jogo expõe:
 | `teste.motor()` | velocidade, distância, acelerador |
 | `teste.fauna()` | animais vivos na cena |
 | `teste.medir()` | chamadas de desenho e triângulos do último quadro |
+| `teste.erros()` | os últimos erros que o jogo registrou (vazio = tudo bem) |
