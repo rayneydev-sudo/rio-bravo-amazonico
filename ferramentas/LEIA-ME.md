@@ -88,4 +88,22 @@ Com o console aberto (ou pelo WebView), o jogo expõe:
 | `teste.motor()` | velocidade, distância, acelerador |
 | `teste.fauna()` | animais vivos na cena |
 | `teste.medir()` | chamadas de desenho e triângulos do último quadro |
+| `teste.cena()` | desenhos, triângulos, objetos, programas, lotes e instâncias da mata |
+| `teste.longe()` | malhas desenháveis por faixa de distância (acha o que está fora da névoa) |
+| `teste.pecas()` | confere a fusão das peças do casco (malhas × vértices) |
 | `teste.erros()` | os últimos erros que o jogo registrou (vazio = tudo bem) |
+
+## 6. Perfil de CPU (`perfil.js`)
+
+```sh
+MONTAR_DEBUG=1 python3 src/montar.py && cp rio-bravo-amazonico-v1.0.html /tmp/debug.html
+python3 src/montar.py                                     # devolve o build normal
+node --cpu-prof --cpu-prof-dir=/tmp/prof ferramentas/perfil.js /tmp/debug.html
+```
+
+Roda 7 s de partida em jsdom e deixa um `.cpuprofile` em `/tmp/prof` para abrir no
+Chrome (DevTools → Performance → Load profile). Serve para comparar antes/depois de
+uma otimização — foi assim que a mata (24 ms → 2 ms) e o reflexo da água foram medidos.
+
+> Lembre: o WebGL falso não desenha, então o perfil mede **CPU e alocação**, não GPU.
+> Fluidez de verdade só no aparelho.
