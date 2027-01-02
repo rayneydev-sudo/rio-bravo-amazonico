@@ -396,6 +396,19 @@ body.leve #pts{filter:none}
    Botões que ficam FORA do cartão (▲ Voltar ao painel, placa do comandante)
    herdavam "none" e não respondiam ao toque — no fim de fase isso travava o jogo. */
 #fim button,#menu button,#pausado button,#tchau button,#voltaPainel,#placa{pointer-events:auto}
+/* ==========================================================================
+   BUG DO "SÓ APARECE O BARCO": uma regra antiga de z-index
+   (.tela,#hud,...,#menu,...{position:relative}) anulava o position:fixed das
+   telas porque #menu tem especificidade de ID. Com isso o MENU e o HUD saíam
+   do lugar fixo e iam para o fluxo do documento — e o <canvas> 3D, que é o
+   primeiro elemento do body e ocupa a tela inteira, empurrava tudo para baixo
+   da dobra (com body{overflow:hidden}, sem nem poder rolar).
+   Aqui cada camada volta ao lugar, na última folha de estilo (vence a cascata).
+   ========================================================================== */
+body>canvas{position:fixed;inset:0;z-index:0}                 /* cena 3D: sempre no fundo */
+#menu,#fim,#pausado,#tchau,#prologo{position:fixed;inset:0}   /* telas inteiras */
+#hud,#som,#btPausa,#acel,#analogico,#aviso{position:fixed}    /* HUD e controles */
+#equil,#falas{position:relative}                              /* vivem dentro de outra camada */
 </style>
 </head><body><script>try{var t=localStorage.getItem('parintins-tema');if(/^(original|zumbi|halloween|macacos|natal)$/.test(t))document.body.classList.add('tema-'+t)}catch(e){}</script>
 <div id="grade" aria-hidden="true"></div>
