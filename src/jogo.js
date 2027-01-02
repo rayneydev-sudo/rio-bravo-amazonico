@@ -1937,7 +1937,7 @@ const cru=(nome,arg)=>{const k=nome+(arg||'');let d=crus.get(k);if(!d)crus.set(k
 function amostra(nome,arg){const k=nome+(arg||'');let b=banco.get(k);if(!b){const d=cru(nome,arg);b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);banco.set(k,b)}return b}
 function toca(nome,v=1,{at=0,rate=1,arg,saida=mestre}={}){if(!AC)return;const n=AC.createBufferSource(),g=AC.createGain();n.buffer=amostra(nome,arg);n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(saida);n.start(AC.currentTime+Math.max(0,at))}
 const vario=(k=.08)=>1+(Math.random()-.5)*k*2;
-const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA]],['arara'],['botoS'],['capivara'],['ariranhaS'],[tematico?'p_'+TEMA:'estrela'],[tematico?'b_'+TEMA:'batida'],['apito','barco'],['apito','lancha'],['apito','navio'],['motor','lancha'],['motor','navio'],['mergulho'],['garcas'],['raspa'],['trovao'],...(TEMA==='natal'?[['fogo'],['torcida'],['porto'],['natal_chegada'],['guizos'],['hoho']]:TEMA==='zumbi'?[['cerco'],['sinalizador'],['rangido']]:TEMA==='macacos'?[['captura'],['macaco'],['porto']]:[['fogo'],['torcida'],['porto']]),['derrota',TEMA],...AMBIENTE[TEMA].map(n=>[n]),['voadeira'],['boto_sopro']];
+const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA]],['arara'],['botoS'],['capivara'],['ariranhaS'],[tematico?'p_'+TEMA:'estrela'],[tematico?'b_'+TEMA:'batida'],['apito','barco'],['apito','lancha'],['apito','navio'],['motor','lancha'],['motor','navio'],['mergulho'],['garcas'],['raspa'],['trovao'],...(TEMA==='natal'?[['fogo'],['torcida'],['porto'],['natal_chegada'],['guizos'],['hoho']]:TEMA==='zumbi'?[['cerco'],['sinalizador'],['rangido'],['porto']]:TEMA==='macacos'?[['captura'],['macaco'],['porto']]:[['fogo'],['torcida'],['porto']]),['derrota',TEMA],...AMBIENTE[TEMA].map(n=>[n]),['voadeira'],['boto_sopro']];
 /* ---------- a mata viva (v1.0) ----------
    O laço da paisagem é o chão sonoro. Por cima dele caem eventos soltos, cada um
    a uma distância e de um lado: quanto mais longe, mais grave e mais baixo, porque
@@ -2041,7 +2041,9 @@ function paraPaisagem(){if(!paisS)return;const s=paisS;paisS=null;paisHora='';tr
 /* o resto do áudio é temperado depois de o jogo abrir, sem travar a abertura */
 let preenchendo=false;
 function preencheResto(){if(preenchendo)return;preenchendo=true;if(state==='menu')tocaMenu();
- const fila=[['paisagemTarde',()=>PAISAGEM.tarde()],['paisagemNoite',()=>PAISAGEM.noite()]];
+ const fila=[['paisagemTarde',()=>PAISAGEM.tarde()],['paisagemNoite',()=>PAISAGEM.noite()],
+  /* o som da festa do porto é caro de gerar: sai do caminho da vitória */
+  ['portoPronto',()=>{try{cru('porto')}catch(e){}return null}]];
  let i=0;const proximo=()=>{if(i>=fila.length){preenchendo=false;return}const[nome,fn]=fila[i++];
   try{preparaExtra(nome,fn)}catch(e){}tocaPaisagem();if(state==='menu')tocaMenu();setTimeout(proximo,280)};setTimeout(proximo,400)}
 function lacoSom(nome,ganho,arg){const n=AC.createBufferSource(),g=AC.createGain();n.buffer=amostra(nome,arg);n.loop=true;g.gain.value=ganho;n.connect(g).connect(mestre);n.start(0,Math.random()*n.buffer.duration);return{n,g,arg}}
@@ -2488,16 +2490,17 @@ function frame(dt){
  groundT.offset.y=(groundT.offset.y+dt*flow/8)%1;water.material.uniforms.corr.value+=dt*flow*.85;
  /* a espuma da margem corre com a água e respira com a chuva */
  espumaTex.offset.y=(espumaTex.offset.y+dt*flow*.06)%1;
- espumaMat.opacity=.55+.14*Math.sin(t*.53)+.22*chuva;
+ espumaMat.opacity=.24+.07*Math.sin(t*.53)+.1*chuva;
  /* a água muda de cor devagar: o rio não troca de tinta ao passar do porto */
  water.material.uniforms.waterColor.value.lerp(corAguaAlvo,Math.min(1,dt*.5));
- /* encontro das águas: a faixa do Negro desce ao lado do Solimões na perna de Maués */
- {const naPerna=fase===3;
+ /* encontro das águas: a faixa do Negro desce ao lado do Solimões na perna de Maués.
+    Ela fica parada no rio e a perna inteira passa por ela — some devagar no começo
+    e no fim, em vez de cruzar a tela em dois segundos. */
+ {const naPerna=fase===3, p=Math.max(0,Math.min(1,dist/GOAL));
   if(naPerna){
-   encontro.position.z=-(Math.max(0,GOAL-dist)*.55)+34;
-   const zz=encontro.position.z;
-   const vis=THREE.MathUtils.smoothstep(-zz,40,260)*(1-THREE.MathUtils.smoothstep(zz,-30,90));
-   encontro.material.opacity=.62*vis;encontro.visible=vis>.01;
+   encontro.position.z=-58-Math.sin(t*.12)*3;
+   const vis=Math.min(1,p/.18)*Math.min(1,(1-p)/.14);
+   encontro.material.opacity=.8*Math.max(0,vis);encontro.visible=encontro.material.opacity>.01;
    if(encontro.visible)negroT.offset.y=(negroT.offset.y+dt*flow*.02)%1;
   } else encontro.visible=false}
  passoMata=flow*dt; /* a mata inteira anda junto: um número em vez de 540 posições */
@@ -2525,8 +2528,9 @@ function frame(dt){
  {const fb=camera.aspect<.8?68:55,fa=fb+(state==='play'?Math.max(0,Math.min(6,(solo()-1)*5)):0);if(Math.abs(camera.fov-fa)>.05){camera.fov+=(fa-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
  if(state==='menu'){const q=2.05+Math.sin(t*.25)*.3;camera.position.set(Math.sin(q)*11,4.3,Math.cos(q)*11);camera.lookAt(0,-.9,.25)}
  else{const[cy,cz,lx,lf,oy,oz]=vista();
+  /* a vista sobe com o casco, mas a reboque: o barco sobe na onda primeiro */
   camAlvo.set(boat.position.x*lf+lx+Math.sin(t*60)*shake*.22*((tipo==='navio'||tipo==='tema')?.55:tipo==='lancha'?1:.8),
-   cy+Math.sin(t*1.07)*.05+Math.sin(t*1.93+.7)*.022,cz);
+   cy+F.y*.5+Math.sin(t*1.07)*.06+Math.sin(t*1.93+.7)*.025,cz);
   olhaAlvo.set(boat.position.x*lf,oy,oz);
   const k=state==='atracar'||state==='win'?THREE.MathUtils.smoothstep(t-chegou,0,5):0;
   /* A câmera não é parafusada no casco: ela chega um pouco depois, e o vertical
@@ -2534,7 +2538,7 @@ function frame(dt){
      é esse atraso pequeno que dá a sensação de estar dentro do barco, e não de
      estar olhando um vídeo dele. */
   if(state==='play'||state==='atracar'||state==='win'){
-   const kx=1-Math.exp(-dt*7.5),ky=1-Math.exp(-dt*3.4);
+   const kx=1-Math.exp(-dt*4.6),ky=1-Math.exp(-dt*2.1);
    camSuave.x+=(camAlvo.x-camSuave.x)*kx;camSuave.z+=(camAlvo.z-camSuave.z)*kx;
    camSuave.y+=(camAlvo.y-camSuave.y)*ky;
   } else camSuave.copy(camAlvo);
