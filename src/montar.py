@@ -472,7 +472,7 @@ __BTN_PREMIUM__<div class="rodape"><button id="verconq"></button><button id="ver
 <div id="fim" class="tela" hidden><canvas id="fogos"></canvas><button id="voltaPainel">▲ Voltar ao painel</button><div class="card"><p class="faixa so-vit">⚓ FASE CONCLUÍDA ⚓</p><h1 id="tit"></h1><div class="so-vit"><div class="boias"><button class="boia" aria-label="Estrela 1"><i>☆</i></button><button class="boia" aria-label="Estrela 2"><i>☆</i></button><button class="boia" aria-label="Estrela 3"><i>☆</i></button></div><p id="dicaBoia"></p></div><div id="res"></div><div class="so-vit"><div id="carimbos"></div><p id="dicaSelo"></p></div><p id="extra"></p><div class="festa so-vit"><button id="corda">📯 Puxar o apito</button><button id="espiar">👀 Ver a festa</button></div><button id="prox">Próxima fase ▶</button> <button id="repetir">Jogar de novo</button> <button id="de_novo">Menu</button> <button id="sair" hidden>☰ Menu</button></div></div>
 <div id="prologo" hidden><div id="falas"></div><button id="pularPro">Pular ▶</button></div>
 <div id="tchau" class="tela" hidden><div class="card"><h1>⚓</h1><p id="tchauNome"></p><p>Você já pode fechar esta janela.</p><button id="voltei">◀ Voltar ao jogo</button></div></div>
-<div id="carregando"><b>Rio Bravo Amazônico</b><div class="base"><div id="rioCarga"><div class="agua"></div><div class="agua b"></div><em class="chegada">⚓</em><div id="navio" style="transform:translateX(3%)"><svg viewBox="0 0 60 42" width="62"><path d="M4 30h52l-7 10H11z" fill="#fff"/><path d="M5 33h49l-2 3H8z" fill="#d3222a"/><path d="M13 20h32v10H13z" fill="#f4f1e8"/><path d="M11 18h36v3H11z" fill="#d3222a"/><path d="M19 11h20v7H19z" fill="#fff"/><path d="M17 9h24v3H17z" fill="#0f55c9"/><path d="M24 3h5v7h-5z" fill="#d3222a"/><g fill="#1c3a52"><path d="M16 23h4v4h-4zM24 23h4v4h-4zM32 23h4v4h-4zM22 13h3v3h-3zM29 13h3v3h-3z"/></g></svg></div></div><span>Preparando o rio…</span><button id="jogar" hidden>▶ Toque para jogar</button><small>Arte criada com inteligência artificial</small></div></div>
+<div id="carregando"><b>Rio Bravo Amazônico</b><div class="base"><div id="rioCarga"><div class="agua"></div><div class="agua b"></div><em class="chegada">⚓</em><div id="navio" style="transform:translateX(3%)"><svg viewBox="0 0 60 42" width="62"><path d="M4 30h52l-7 10H11z" fill="#fff"/><path d="M5 33h49l-2 3H8z" fill="#d3222a"/><path d="M13 20h32v10H13z" fill="#f4f1e8"/><path d="M11 18h36v3H11z" fill="#d3222a"/><path d="M19 11h20v7H19z" fill="#fff"/><path d="M17 9h24v3H17z" fill="#0f55c9"/><path d="M24 3h5v7h-5z" fill="#d3222a"/><g fill="#1c3a52"><path d="M16 23h4v4h-4zM24 23h4v4h-4zM32 23h4v4h-4zM22 13h3v3h-3zM29 13h3v3h-3z"/></g></svg></div></div><span>Preparando o rio…</span><button id="jogar" hidden>▶ Toque para jogar</button><small>Arte criada com inteligência artificial · build __BUILD__</small></div></div>
 <script>try{var t=localStorage.getItem("parintins-tema");if(t)document.getElementById("carregando").classList.add("f-"+t)}catch(e){}</script>
 <script>/* dá tempo de desenhar a tela de abertura antes de montar a floresta */
 /* se algo falhar, a tela de abertura explica em vez de girar para sempre */
@@ -492,5 +492,13 @@ _ab = open(f'{root}/src/abertura.js', encoding='utf-8').read().replace(
 _i = html.index('<script>/* dá tempo de desenhar')
 _j = html.index('</script></body></html>', _i) + len('</script>')
 html = html[:_i] + '<script>' + _ab + '</script>' + html[_j:]
+# marca da build: aparece na tela de abertura, para conferir se o navegador
+# está entregando a versão nova ou uma cópia guardada em cache
+import datetime, subprocess as _sp
+try:
+    _hash = _sp.check_output(['git', '-C', root, 'rev-parse', '--short', 'HEAD'], text=True).strip()
+except Exception:
+    _hash = '???'
+html = html.replace('__BUILD__', datetime.datetime.now().strftime('%d/%m %H:%M') + ' · ' + _hash)
 open(f'{root}/rio-bravo-amazonico-v1.0.html', 'w').write(html)
 print(len(html) // 1024, 'KB')
