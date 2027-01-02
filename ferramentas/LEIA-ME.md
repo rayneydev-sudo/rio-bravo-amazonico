@@ -32,11 +32,22 @@ Gera **todos** os sons (incluindo o carimbó e as paisagens) e confere: é
 `Float32Array`, não tem NaN/Inf, não está mudo, não estoura e não demora demais
 — o que pesa na tela de carregamento.
 
+## 3a. Layout (a interface cabe na tela?)
+
+```sh
+node ferramentas/teste-layout.js
+```
+
+O jsdom não desenha, mas calcula a cascata do CSS: este teste confere que menu,
+HUD e controles estão em `position:fixed` e que o `<canvas>` 3D ficou no fundo
+(`fixed`, `z-index:0`). Foi ele que revelou o bug do "só aparece o barco".
+
 ## 3b. Varredura completa (acha bug de verdade)
 
 ```sh
 node ferramentas/auditar.js      # percorre TODAS as telas e botões e reporta erro
 node ferramentas/teste-falhas.js # sem áudio / sem WebGL / fontes travadas
+node ferramentas/teste-saves.js  # saves de jogadores antigos e corrompidos
 ```
 
 O `auditar.js` abre o jogo, percorre os 6 passos do menu, troca os 5 temas,

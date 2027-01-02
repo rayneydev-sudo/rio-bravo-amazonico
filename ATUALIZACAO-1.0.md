@@ -54,6 +54,40 @@ Cada tema (exceto o Rio Amazônico) ganhou uma embarcação própria, com desemp
 - **Desempenho adaptativo de verdade:** o jogo mede a média **e a cauda (p95)** dos quadros, com histerese e 4 s de espera antes de mudar de degrau; a sombra do sol passa a ser refeita em cadência (todo quadro na Alta, 1 em 2 na Média, 1 em 3 no Leve); as partículas (respingos e esteiras) diminuem junto com o perfil; a mata só é reordenada 1 em cada 3 quadros no Leve e o laço principal não cria lixo para o coletor.
 - **Diagnóstico novo:** `teste.desempenho()` (média, cauda, perfil de sombra, partículas) e `teste.audio()` (carimbó, festa, paisagem em curso).
 
+## 🚨 O bug do "só aparece o barco, sem menu" (corrigido)
+
+**Sintoma:** depois de atualizar, o jogo abria com o barco velejando na cena 3D
+e **nenhum menu** — na tela toda, sem poder rolar.
+
+**Causa:** uma regra antiga de z-index
+
+```css
+.tela,#hud,#som,...,#menu,...{position:relative;z-index:3}
+```
+
+sobrescrevia o `position:fixed` das telas (porque `#menu` tem especificidade de
+ID e ganha de `.tela`). Com isso o menu, o HUD e os controles saíam do lugar fixo
+e entravam no fluxo do documento. O `<canvas>` do 3D é o **primeiro** elemento do
+`<body>` e ocupa a tela inteira, então empurrava toda a interface para **baixo da
+dobra** — e como o `body` tem `overflow:hidden`, não dava nem para rolar. Só o
+barco aparecia.
+
+**Correção (na última folha de estilo, vencendo a cascata):**
+
+```css
+body>canvas{position:fixed;inset:0;z-index:0}                 /* cena 3D no fundo */
+#menu,#fim,#pausado,#tchau,#prologo{position:fixed;inset:0}   /* telas inteiras */
+#hud,#som,#btPausa,#acel,#analogico,#aviso{position:fixed}    /* HUD e controles */
+#equil,#falas{position:relative}                              /* vivem dentro de outra camada */
+```
+
+**Teste novo que pega isso para sempre:** `node ferramentas/teste-layout.js`
+confere, pela cascata do CSS, que cada camada está `fixed` e que o canvas é
+`fixed / z-index: 0`.
+
+**Se ainda aparecer a versão antiga:** recarregue com cache limpo
+(no Chrome: menu ⋮ → "*Recarregar*" segurando, ou Configurações → Limpar dados).
+
 ## 🐞 Caça aos bugs (revisão completa do jogo)
 
 Revisão feita com um espião automático que percorre **todas as telas e botões**
