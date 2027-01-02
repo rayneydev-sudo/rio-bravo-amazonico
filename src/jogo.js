@@ -1359,7 +1359,11 @@ for(const s of[-1,1]){
  if(n%4===(s>0?1:3)){const x=s*11.5,z=rnd(3,-3);haste(casca,[x,.3,z],[x,8.2,z],.55,.3);for(let i=0;i<6;i++){const a=i*1.05;haste(casca,[x+Math.cos(a)*1.3,.4,z+Math.sin(a)*1.3],[x,2.1,z],.16,.1)}
   for(let i=0;i<7;i++){const a=i*.9,px=x+Math.cos(a)*2.6,pz=z+Math.sin(a)*2.6,py=rnd(9.6,8.6);haste(casca,[x,7.6,z],[px,py,pz],.14,.05);for(let k=0;k<14;k++)poe(leaves[k%2],card,px+rnd(1.2,-1.2),py+rnd(.6,-.3),pz+rnd(1.2,-1.2),rnd(.4,-1),rnd(6.29),rnd(6.29),rnd(1.8,1.1))}}
  for(let i=0;i<7;i++){const x=s*rnd(8.6,6.7),z=rnd(10,-10),y=rnd(3.4,2.2);haste(cipo,[x,y,z],[x+rnd(.2,-.2),.6,z+rnd(.3,-.3)],.012,.012)}
- {const x=s*rnd(5.3,4.8),z=rnd(8,-8);for(let i=0;i<6;i++){const px=x+rnd(.5,-.5),pz=z+rnd(2.6,-2.6),e=rnd(.95,.5);poe(regiaM,card,px,.045+i*.002,pz,-1.57,rnd(6.29),0,e);if(i%3===0)for(let f=0;f<5;f++)poe(florM,petala,px+Math.cos(f*1.26)*.07,.11,pz+Math.sin(f*1.26)*.07,0,0,0,.05)}}
+ {const x=s*rnd(5.1,4.15),z=rnd(8,-8);for(let i=0;i<7;i++){const px=x+rnd(.55,-.55),pz=z+rnd(2.8,-2.8),e=rnd(2.05,1.05);
+  /* a prancha flutua ACIMA da onda (mar alto passa de 10 cm) — antes ficava em 4,5 cm
+     e a água a cobria: era por isso que as vitórias-régias não apareciam */
+  poe(regiaM,card,px,.13+i*.004,pz,-1.57,rnd(6.29),0,e);
+  if(i%2===0)for(let f=0;f<5;f++)poe(florM,petala,px+Math.cos(f*1.26)*.12,.29,pz+Math.sin(f*1.26)*.12,0,0,0,.085)}}
  }
  const G=new THREE.Group();G.userData.lado=s;
  for(const[m,l]of lotes){const o=new THREE.Mesh(mergeGeometries(l),m);o.userData.alto=!BAIXO.includes(m);o.receiveShadow=true;o.frustumCulled=false;G.add(o)}
@@ -1367,7 +1371,7 @@ for(const s of[-1,1]){
  scene.add(G);scene.add(G2);faixas.push({a:G,b:G2,lado:s})}
 /* palafitas de ribeirinhos, com canoa e morador que acena */
 const casas=[];
-for(const[s,z0,cor]of[[-1,-22,0x2f7fb5],[1,-64,0x3f9a5c],[-1,-106,0xc4592f],[1,-148,0xd9a520]]){
+for(const[s,z0,cor]of[[-1,-14,0x2f7fb5],[1,-38,0x3f9a5c],[-1,-62,0xc4592f],[1,-86,0xd9a520],[-1,-110,0x2f7fb5],[1,-134,0xc4592f],[-1,-158,0x3f9a5c],[1,-182,0xd9a520]]){
  /* a casa é toda de tábuas: em vez de 30 caixinhas soltas, uma malha por material */
  const C0=new THREE.Group(),lotesC=new Map();
  const poeC=(m,g,x,y,z,rz=0)=>((lotesC.get(m)||lotesC.set(m,[]).get(m)).push(place(g,x,y,z,0,0,rz,1)));
@@ -1381,7 +1385,7 @@ for(const[s,z0,cor]of[[-1,-22,0x2f7fb5],[1,-64,0x3f9a5c],[-1,-106,0xc4592f],[1,-
  const canoa=mesh(new THREE.SphereGeometry(1,14,8,0,6.29,Math.PI/2,Math.PI/2),tab,-s*1.75,.2,-.4,C0);canoa.scale.set(.32,.22,1.15);canoa.material=mat({color:0x6a4a30,side:THREE.DoubleSide});
  funde(C0,canoa);povoa(C0,[{x:-s*.72,y:1.15,z:.75,h:.8,ry:0,modo:1,modelo:casas.length+2}]);
  const braco=new THREE.Group();
- C0.position.set(s*7,0,z0);scene.add(C0);casas.push({g:C0,braco,jan,s,canoa})}
+ C0.position.set(s*6.1,0,z0);C0.scale.setScalar(1.3);scene.add(C0);casas.push({g:C0,braco,jan,s,canoa})}
 /* garças, tuiuiús e araras: um modelo por espécie, baseado nos animais reais */
 const pena=mat({color:T.ave?T.ave[0]:0xf7f7f2,roughness:.6,side:THREE.DoubleSide}),bicoA=mat({color:0xf2a81c,roughness:.45}),bicoP=mat({color:0x17181c,roughness:.35}),bicoC=mat({color:0xe9dcc0,roughness:.4}),pernaP=mat({color:0x191b1e,roughness:.6}),gargP=mat({color:0xd92323,roughness:.5});
 function ave(tipo){
@@ -1454,7 +1458,7 @@ function ave(tipo){
   const leg=new THREE.Group();leg.position.set(sd*.06,-.11,.05);g.add(leg);pernas.push(leg);
   const th=mesh(new THREE.CylinderGeometry(.02,.014,.13,5),pernaP,0,-.04,.03,leg);th.rotation.x=.7}
  funde(g);g.userData={asas,pernas,pescoco,cabeca,cauda};scene.add(g);return g}
-const garcas=[...Array(8)].map((_,i)=>{const tipo=i%4===3?'tuiuiu':'garca',g=ave(tipo),s=i%2?1:-1;
+const garcas=[...Array(14)].map((_,i)=>{const tipo=i%4===3?'tuiuiu':'garca',g=ave(tipo),s=i%2?1:-1;g.scale.setScalar(1.45);
  g.scale.setScalar(tipo==='tuiuiu'?1.5:1.18);const y0=tipo==='tuiuiu'?.68:.54;
  g.userData={...g.userData,s,tipo,voo:0,fase:rnd(6.28),x:s*rnd(5.5,5.05),y0};g.position.set(g.userData.x,y0,-6-i*19);return g});
 const araras=['vermelha','azul','vermelha','azul','vermelha'].map((tipo,i)=>{const g=ave(tipo);
@@ -1480,7 +1484,7 @@ function animaMata(dt,flow){vento.uT.value+=dt*(1+chuva);vento.uF.value=.04+chuv
    if(par.menu!==menuB){par.menu=menuB;
     for(const g of[a,b])for(const o of g.children)o.visible=!(menuB&&par.lado>0&&o.userData.alto)}}}
  for(const c of casas){anda(c.g);const z=c.g.position.z,perto=z>-22&&z<6;c.g.visible=livre(z,2)&&!(state==='menu'&&c.s>0&&z>-20&&z<14);c.braco.rotation.x=perto?Math.sin(t*9)*.7:2.8;c.jan.emissiveIntensity=noite*2.2+chuva*.4}
- for(const g of garcas){const u=g.userData;if(anda(g,30)){u.voo=0;u.s=Math.random()<.5?-1:1;u.x=u.s*rnd(5.5,5.05);u.y0=u.tipo==='tuiuiu'?.68:.54;g.position.x=u.x;g.position.y=u.y0;g.rotation.z=0}
+ for(const g of garcas){const u=g.userData;if(anda(g,30)){u.voo=0;u.s=Math.random()<.5?-1:1;u.x=u.s*rnd(5.0,4.55);u.y0=u.tipo==='tuiuiu'?.68:.54;g.position.x=u.x;g.position.y=u.y0;g.rotation.z=0}
   if(!u.voo&&state==='play'&&g.position.z>-17&&g.position.z<2){u.voo=.001;if(Math.abs(u.x-bxm)<4.5)somGarca()}
   const fq=u.tipo==='tuiuiu'?4.6:6.8,ap=(a,b,k)=>a+(b-a)*Math.min(1,k);
   if(u.voo){u.voo+=dt;const k=u.voo,planar=k>1.4&&Math.sin(t*.45+u.fase)>.55,amp=planar?.08:.8;
@@ -2469,7 +2473,7 @@ function update(dt){
 }
 /* câmera por cima da embarcação: quanto mais alto o casco, mais alta a câmera, para o rio à frente ficar livre */
 const ALTURA={lancha:1.7,barco:3,navio:3.8,tema:3.8};
-const vista=()=>{const ex=state==='play'?Math.max(0,Math.min(.6,solo()-1)):0;return[2.6+ALTURA[tipo]*3+ex*1.2,10.5+ex*2.2,0,.75+ex*.1,0,-9]}; /* altura, recuo, desvio lateral, quanto segue o leme, mira: altura, distância */
+const vista=()=>{const ex=state==='play'?Math.max(0,Math.min(.6,solo()-1)):0;return[2.2+ALTURA[tipo]*2.6+ex*1.1,9.9+ex*2,0,.75+ex*.1,0,-8.2]}; /* altura, recuo, desvio lateral, quanto segue o leme, mira: altura, distância */
 const recuoNevoa=()=>{const[cy,cz]=vista();return Math.hypot(cy,cz)-Math.hypot(5.6,8.4)};
 /* pausa: o jogo inteiro (rio, barcos, clima e som) para onde está */
 let pausado=false;
@@ -2886,6 +2890,18 @@ window.teste.erros=()=>(window.__erros||[]).slice(0,5);
 /* quantos desenhos cada filho da cena custa (mede escondendo um de cada vez) */
 /* malhas desenháveis por faixa de distância da câmera */
 /* o que da margem está de fato na tela (casas, plantas e bichos da beira) */
+/* para onde cada peça da beira cai na tela: x/y em NDC (-1..1 é a tela) */
+window.teste.naTela=()=>{const v=new THREE.Vector3(),b=new THREE.Box3();
+ const mede=o=>{if(!o||!o.visible)return null;b.setFromObject(o);if(b.isEmpty())return null;
+  let dentro=0,x0=9,x1=-9,y0=9,y1=-9,zmin=9;
+  for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){
+   v.set(x,y,z);const d=v.distanceTo(camera.position);v.project(camera);
+   if(v.z<1&&Math.abs(v.x)<=1&&Math.abs(v.y)<=1)dentro++;
+   x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);zmin=Math.min(zmin,d)}
+  return{dentro,x:[+x0.toFixed(2),+x1.toFixed(2)],y:[+y0.toFixed(2),+y1.toFixed(2)],dist:Math.round(zmin)}};
+ return{camera:camera.position.toArray().map(v=>+v.toFixed(1)),giro:+camera.rotation.x.toFixed(2),
+  margem:faixas.map(par=>par.a.children.map(o=>({m:o.material.map?'mapa':'cor',alto:!!o.userData.alto,t:Math.round(o.geometry.index?o.geometry.index.count/3:0),...mede(o)}))),
+  casas:casas.map(c=>mede(c.g)),bichos:faixaBeira().map(g=>mede(g))}};
 window.teste.beira=()=>({casas:casas.filter(c=>c.g.visible).length,
  bichos:faixaBeira().filter(g=>g&&g.visible).length,
  margem:faixas.filter(p=>p.a.visible).length,
