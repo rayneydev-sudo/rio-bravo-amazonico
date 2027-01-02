@@ -13,51 +13,7 @@ let JSDOM;
 try { ({JSDOM, VirtualConsole} = require(path.join(raiz, '.cache/harness/node_modules/jsdom'))); }
 catch (e) { console.error('Falta o jsdom: npm install --prefix .cache/harness jsdom'); process.exit(2); }
 
-/* ---------- WebGL falso: só o necessário para o three.js iniciar ---------- */
-const C = {VERSION:0x1F02, SHADING_LANGUAGE_VERSION:0x8B8C, VENDOR:0x1F00, RENDERER:0x1F01,
-  MAX_VIEWPORT_DIMS:0x0D3A, SCISSOR_BOX:0x0C10, VIEWPORT:0x0BA2, COLOR_CLEAR_VALUE:0x0C22,
-  DEPTH_CLEAR_VALUE:0x0B73, STENCIL_CLEAR_VALUE:0x0B91, ALIASED_LINE_WIDTH_RANGE:0x846E,
-  ALIASED_POINT_SIZE_RANGE:0x846D, UNPACK_ALIGNMENT:0x0CF5, PACK_ALIGNMENT:0x0D05,
-  ACTIVE_UNIFORMS:0x8B86, ACTIVE_ATTRIBUTES:0x8B89, ACTIVE_UNIFORM_BLOCKS:0x8A36,
-  MAX_TEXTURE_MAX_ANISOTROPY_EXT:0x84FF, COMPILE_STATUS:0x8B81};
-const param = p => {
-  switch (p) {
-    case C.VERSION: return 'WebGL 2.0 (harness)';
-    case C.SHADING_LANGUAGE_VERSION: return 'WebGL GLSL ES 3.00 (harness)';
-    case C.VENDOR: case C.RENDERER: return 'HarnessGL';
-    case C.MAX_VIEWPORT_DIMS: return new Int32Array([16384, 16384]);
-    case C.SCISSOR_BOX: case C.VIEWPORT: return new Int32Array([0, 0, 1920, 1080]);
-    case C.COLOR_CLEAR_VALUE: return new Float32Array([0, 0, 0, 1]);
-    case C.DEPTH_CLEAR_VALUE: return 1; case C.STENCIL_CLEAR_VALUE: return 0;
-    case C.ALIASED_LINE_WIDTH_RANGE: case C.ALIASED_POINT_SIZE_RANGE: return new Float32Array([1, 255]);
-    case C.UNPACK_ALIGNMENT: case C.PACK_ALIGNMENT: return 4;
-    case C.ACTIVE_UNIFORMS: case C.ACTIVE_ATTRIBUTES: case C.ACTIVE_UNIFORM_BLOCKS: return 0;
-    default: return 4096;
-  }
-};
-function criarGL(canvas) {
-  const alvo = {canvas, drawingBufferWidth: 1280, drawingBufferHeight: 720,
-    getParameter: param,
-    getShaderPrecisionFormat: () => ({rangeMin: 127, rangeMax: 127, precision: 23}),
-    getShaderParameter: () => true,
-    getProgramParameter: (pr, p) => (p === C.ACTIVE_UNIFORMS || p === C.ACTIVE_ATTRIBUTES || p === C.ACTIVE_UNIFORM_BLOCKS) ? 0 : true,
-    getShaderInfoLog: () => '', getProgramInfoLog: () => '', getError: () => 0,
-    getExtension: n => /anisotropic|WEBGL_lose_context/.test(n) ? {MAX_TEXTURE_MAX_ANISOTROPY_EXT: C.MAX_TEXTURE_MAX_ANISOTROPY_EXT, loseContext() {}, restoreContext() {}} : null,
-    getSupportedExtensions: () => ['EXT_texture_filter_anisotropic'],
-    getUniformLocation: () => ({}), getAttribLocation: () => 0,
-    createShader: () => ({}), createProgram: () => ({}), createBuffer: () => ({}),
-    createTexture: () => ({}), createFramebuffer: () => ({}), createRenderbuffer: () => ({}),
-    createVertexArray: () => ({}), createQuery: () => ({}), createSampler: () => ({}),
-    checkFramebufferStatus: () => 0x8CD5, isContextLost: () => false,
-    getContextAttributes: () => ({alpha: true, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance'}),
-  };
-  return new Proxy(alvo, {get(t, k) {
-    if (k in t) return t[k];
-    if (k in C) return C[k];
-    if (typeof k === 'string' && /^[A-Z0-9_]+$/.test(k)) return 0;
-    return () => undefined;
-  }, has: () => true});
-}
+const {criarGL, criar2D} = require('./fake-gl'); /* WebGL e 2D falsos (compartilhados) */
 
 const html = fs.readFileSync(ARQ, 'utf8');
 const erros = [], avisos = [];
@@ -71,16 +27,8 @@ const dom = new JSDOM(html, {
   url: 'https://exemplo.local/',
   beforeParse(w) {
     w.HTMLCanvasElement.prototype.getContext = function (tipo) {
-      if (/webgl|experimental-webgl/.test(tipo)) { if (!this.__gl) this.__gl = criarGL(this); return this.__gl; }
-      if (!this.__2d) this.__2d = new Proxy({}, {get: (t, k) => {
-        if (k === 'canvas') return this;
-        if (k === 'createImageData') return (w, h) => ({data: new Uint8ClampedArray(Math.max(4, (w | 0) * (h | 0) * 4)), width: w, height: h});
-        if (k === 'getImageData') return (x, y, w, h) => ({data: new Uint8ClampedArray(Math.max(4, (w | 0) * (h | 0) * 4)), width: w, height: h});
-        if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => ({addColorStop() {}});
-        if (k === 'measureText') return () => ({width: 10});
-        return () => undefined;
-      }, set: () => true});
-      return this.__2d;
+      if (/webgl|experimental-webgl/.test(tipo)) return this.__gl || (this.__gl = criarGL(this));
+      return this.__2d || (this.__2d = criar2D(this));
     };
     const SP = w.SVGElement.prototype;
     SP.getTotalLength = () => 1000;
