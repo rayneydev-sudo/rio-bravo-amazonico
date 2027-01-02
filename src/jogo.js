@@ -169,6 +169,57 @@ for(const s of[-1,1]){
  const cores=[];for(let i=0;i<p.count;i++){const e=s*p.getX(i)+30,k=Math.max(0,1-e/2.2);cores.push(1+k*.55,1-k*.28,1-k*.2)}g.setAttribute('color',new THREE.Float32BufferAttribute(cores,3));
  const m=new THREE.Mesh(g,mat({map:groundT,roughness:1,vertexColors:true}));m.position.set(s*(5.8+30),0,-90);m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
 
+/* ---------- água viva ----------
+   Quatro coisas baratas que fazem o rio deixar de ser um espelho perfeito:
+   espuma na beira, esteira longa atrás da popa, a água abrindo na proa e
+   marolas soltas. Nenhuma delas gasta um passe novo: são planos com textura. */
+const espumaTex=tex(128,512,(g,w,h)=>{
+ for(let i=0;i<1500;i++){const x=rnd(w),y=rnd(h);
+  g.strokeStyle='rgba(255,251,243,'+rnd(.5,.04).toFixed(2)+')';g.lineWidth=rnd(2.2,.6);
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(14,2),y+rnd(1.1,-1.1));g.stroke()}
+ for(let i=0;i<420;i++){const x=rnd(w),y=rnd(h),r=rnd(2.4,.6);
+  g.fillStyle='rgba(255,253,248,'+rnd(.45,.06).toFixed(2)+')';g.beginPath();g.arc(x,y,r,0,6.29);g.fill()}
+ /* a espuma mora na beira: some para o meio do rio */
+ g.globalCompositeOperation='destination-in';
+ const mk=g.createLinearGradient(0,0,w,0);
+ mk.addColorStop(0,'rgba(0,0,0,0)');mk.addColorStop(.42,'rgba(0,0,0,.07)');
+ mk.addColorStop(.78,'rgba(0,0,0,.8)');mk.addColorStop(1,'rgba(0,0,0,1)');
+ g.fillStyle=mk;g.fillRect(0,0,w,h)},1,5);
+const espumaMat=new THREE.MeshBasicMaterial({map:espumaTex,transparent:true,depthWrite:false,opacity:.7});
+const espumas=[];
+for(const s of[-1,1]){
+ const g=new THREE.PlaneGeometry(2,440,1,140);
+ const p=g.attributes.position;
+ /* beira não é reta: a linha de espuma serpenteia o rio inteiro */
+ for(let i=0;i<p.count;i++){const z=p.getY(i);p.setX(i,p.getX(i)+Math.sin(z*.093)*.3+Math.sin(z*.031+1.7)*.48+Math.sin(z*.017)*.6)}
+ g.rotateX(-Math.PI/2);g.computeBoundingSphere();
+ const m=new THREE.Mesh(g,espumaMat);
+ m.position.set(s*6.15,.06,-90);m.frustumCulled=false;
+ if(s<0)m.scale.x=-1;
+ scene.add(m);espumas.push(m)}
+
+/* ---------- encontro das águas ----------
+   O cartão-postal da região: a água preta do Negro correndo ao lado da barrenta
+   sem se misturar. Uma faixa com borda irregular, que a curva do rio acompanha. */
+const negroT=tex(256,512,(g,w,h)=>{
+ g.fillStyle='rgba(18,26,26,1)';g.fillRect(0,0,w,h);
+ for(let i=0;i<1800;i++){const y=rnd(h),x=rnd(w),l=rnd(26,6);
+  g.strokeStyle='rgba('+(28+rnd(26)|0)+','+(38+rnd(26)|0)+','+(40+rnd(26)|0)+','+rnd(.5,.08).toFixed(2)+')';
+  g.lineWidth=rnd(2.4,.5);g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+rnd(2.4,-2.4));g.stroke()}
+ /* a borda do encontro: água revoltada, clara, mas estreita */
+ for(let i=0;i<320;i++){const x=w-rnd(26,0),y=rnd(h);
+  g.fillStyle='rgba('+(196+rnd(50)|0)+','+(186+rnd(50)|0)+','+(166+rnd(50)|0)+','+rnd(.5,.06).toFixed(2)+')';
+  g.beginPath();g.arc(x,y,rnd(2.6,.5),0,6.29);g.fill()}
+ g.globalCompositeOperation='destination-in';
+ const mk=g.createLinearGradient(0,0,w,0);
+ mk.addColorStop(0,'rgba(0,0,0,.96)');mk.addColorStop(.86,'rgba(0,0,0,.94)');
+ mk.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=mk;g.fillRect(0,0,w,h)},1,1);
+const encontro=new THREE.Mesh(new THREE.PlaneGeometry(9.2,320,1,80),
+ new THREE.MeshBasicMaterial({map:negroT,transparent:true,depthWrite:false,opacity:0}));
+encontro.rotation.x=-Math.PI/2;encontro.position.set(2.4,.048,0);encontro.visible=false;encontro.frustumCulled=false;
+scene.add(encontro);
+
 /* ---------- vegetação ---------- */
 const place=(g,x,y,z,rx=0,ry=0,rz=0,s=1)=>{g=g.clone();g.scale(s,s,s);g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')));g.translate(x,y,z);return g};
 function foliageMat(map){return new THREE.MeshLambertMaterial({map,alphaTest:.5,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.18})}
@@ -796,6 +847,14 @@ const wakeT=tex(128,256,(g,w,h)=>{g.filter='blur(2px)';g.lineCap='round';for(let
  g.strokeStyle=`rgba(235,215,185,${(1-u)*rnd(.4,.08)})`;g.lineWidth=rnd(3,1);g.beginPath();g.moveTo(x,u*h);g.lineTo(x+s*rnd(5,1),u*h+rnd(18,6));g.stroke()}});
 const wake=new THREE.Mesh(new THREE.PlaneGeometry(2.8,5),new THREE.MeshBasicMaterial({map:wakeT,transparent:true,depthWrite:false}));
 wake.rotation.x=-Math.PI/2;wake.position.set(0,.03,4.8);boat.add(wake);
+/* a espuma curta é o que ferve junto da popa; a esteira longa é o que fica para trás */
+const esteiraT=tex(128,512,(g,w,h)=>{
+ g.clearRect(0,0,w,h);
+ for(let i=0;i<900;i++){const v=Math.pow(rnd(),1.5),y=v*h,x=w/2+rnd(-1,1)*w*(.06+v*.4),c=1-v;
+  g.strokeStyle='rgba(250,246,238,'+(c*rnd(.5,.05)).toFixed(2)+')';g.lineWidth=rnd(3,1)*(.4+v);
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(9,-9)*(.3+v),y+rnd(22,4));g.stroke()}},1,1);
+const esteira=new THREE.Mesh(new THREE.PlaneGeometry(4.6,26),new THREE.MeshBasicMaterial({map:esteiraT,transparent:true,depthWrite:false,opacity:.5}));
+esteira.rotation.x=-Math.PI/2;esteira.position.set(0,.025,16.5);boat.add(esteira);
 /* quem é o dono e como se chama a embarcação (fica guardado no aparelho) */
 let jogador={dono:'',barco:''};try{Object.assign(jogador,JSON.parse(localStorage.getItem('parintins-jogador'))||{})}catch(e){}
 jogador.dono=String(jogador.dono||'').slice(0,40);jogador.barco=String(jogador.barco||'').slice(0,40);
@@ -862,12 +921,12 @@ function molda(type,v){const g=new THREE.Group();
 const foraDoReflexo=[];
 const gate=new THREE.Group();scene.add(gate);
 const FASES=[
- {nome:'Parintins',meta:2000,agua:0x5a3b16,porto:'PORTO DE PARINTINS',ola:'BEM-VINDO A PARINTINS'},
- {nome:'Mocambo',meta:2200,agua:0x4d3a1c,porto:'PORTO DO MOCAMBO',ola:'BEM-VINDO AO MOCAMBO'},
- {nome:'Barreirinha',meta:2400,agua:0x3d2c18,porto:'PORTO DE BARREIRINHA',ola:'BEM-VINDO A BARREIRINHA'},
- {nome:'Maués',meta:2600,agua:0x14171c,porto:'PORTO DE MAUÉS',ola:'MAUÉS, TERRA DO GUARANÁ'},
- {nome:'Nhamundá',meta:2800,agua:0x0c3550,porto:'PORTO DE NHAMUNDÁ',ola:'NHAMUNDÁ, ILHA BELA'},
- {nome:'Boa Vista do Ramos',meta:3000,agua:0x45331a,porto:'PORTO DE BOA VISTA DO RAMOS',ola:'BOA VISTA DO RAMOS, TERRA DO MEL'}];
+ {nome:'Parintins',meta:2000,agua:0x8a6132,porto:'PORTO DE PARINTINS',ola:'BEM-VINDO A PARINTINS'},
+ {nome:'Mocambo',meta:2200,agua:0x7a5429,porto:'PORTO DO MOCAMBO',ola:'BEM-VINDO AO MOCAMBO'},
+ {nome:'Barreirinha',meta:2400,agua:0x664726,porto:'PORTO DE BARREIRINHA',ola:'BEM-VINDO A BARREIRINHA'},
+ {nome:'Maués',meta:2600,agua:0x1d2320,porto:'PORTO DE MAUÉS',ola:'MAUÉS, TERRA DO GUARANÁ'},
+ {nome:'Nhamundá',meta:2800,agua:0x14495a,porto:'PORTO DE NHAMUNDÁ',ola:'NHAMUNDÁ, ILHA BELA'},
+ {nome:'Boa Vista do Ramos',meta:3000,agua:0x5a4522,porto:'PORTO DE BOA VISTA DO RAMOS',ola:'BOA VISTA DO RAMOS, TERRA DO MEL'}];
 const cores=new Map(),Cp=(c,r=.8)=>{const k=c+'_'+r;if(!cores.has(k))cores.set(k,mat({color:c,roughness:r}));return cores.get(k)};
 const portos=[];
 function constroiPorto(n){
@@ -1230,7 +1289,8 @@ letreiro(F.porto,4.8,.45,4,.24,4.01,0,'#e8e2d2','#111');
 if(n!==2&&n!==4)letreiro(TEMA==='zumbi'?'SOBREVIVENTES: NÃO FAÇAM BARULHO':TEMA==='macacos'?'TODA CARGA SERÁ REVISTADA':F.ola,5.2,.6,-5.4,n?1.45:.55,n?-18.5:-18.93,0,'#ffd23f','#072c20');
 povoa(G,povo);
 return G}
-function mostraPorto(n){if(!portos[n]){portos[n]=constroiPorto(n);ajustaMateriais()}portos.forEach((g,i)=>g&&(g.visible=i===n));water.material.uniforms.waterColor.value.set(T.agua||FASES[n].agua)}
+const corAguaAlvo=new THREE.Color(FASES[0].agua);
+function mostraPorto(n){if(!portos[n]){portos[n]=constroiPorto(n);ajustaMateriais()}portos.forEach((g,i)=>g&&(g.visible=i===n));corAguaAlvo.set(T.agua||FASES[n].agua)}
 
 /* ---------- fogos ---------- */
 const fogos=[];let prox=0;
@@ -1849,9 +1909,62 @@ const cru=(nome,arg)=>{const k=nome+(arg||'');let d=crus.get(k);if(!d)crus.set(k
 function amostra(nome,arg){const k=nome+(arg||'');let b=banco.get(k);if(!b){const d=cru(nome,arg);b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);banco.set(k,b)}return b}
 function toca(nome,v=1,{at=0,rate=1,arg,saida=mestre}={}){if(!AC)return;const n=AC.createBufferSource(),g=AC.createGain();n.buffer=amostra(nome,arg);n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(saida);n.start(AC.currentTime+Math.max(0,at))}
 const vario=(k=.08)=>1+(Math.random()-.5)*k*2;
-const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA]],['arara'],['botoS'],['capivara'],['ariranhaS'],[tematico?'p_'+TEMA:'estrela'],[tematico?'b_'+TEMA:'batida'],['apito','barco'],['apito','lancha'],['apito','navio'],['motor','lancha'],['motor','navio'],['mergulho'],['garcas'],['raspa'],['trovao'],...(TEMA==='natal'?[['fogo'],['torcida'],['natal_chegada'],['guizos'],['hoho']]:TEMA==='zumbi'?[['cerco'],['sinalizador'],['rangido']]:TEMA==='macacos'?[['captura'],['macaco']]:[['fogo'],['torcida']]),['derrota',TEMA],...AMBIENTE[TEMA].map(n=>[n]),['voadeira'],['boto_sopro']];
-function ambiente(){if(!AC||mudo||AC.state!=='running'||state==='win'||state==='virando'||Math.random()<.55)return;const l=AMBIENTE[TEMA];toca(l[Math.floor(Math.random()*l.length)],state==='play'?.3:.45,{rate:vario()})}
-setInterval(ambiente,2500);
+const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA]],['arara'],['botoS'],['capivara'],['ariranhaS'],[tematico?'p_'+TEMA:'estrela'],[tematico?'b_'+TEMA:'batida'],['apito','barco'],['apito','lancha'],['apito','navio'],['motor','lancha'],['motor','navio'],['mergulho'],['garcas'],['raspa'],['trovao'],...(TEMA==='natal'?[['fogo'],['torcida'],['porto'],['natal_chegada'],['guizos'],['hoho']]:TEMA==='zumbi'?[['cerco'],['sinalizador'],['rangido']]:TEMA==='macacos'?[['captura'],['macaco'],['porto']]:[['fogo'],['torcida'],['porto']]),['derrota',TEMA],...AMBIENTE[TEMA].map(n=>[n]),['voadeira'],['boto_sopro']];
+/* ---------- a mata viva (v1.0) ----------
+   O laço da paisagem é o chão sonoro. Por cima dele caem eventos soltos, cada um
+   a uma distância e de um lado: quanto mais longe, mais grave e mais baixo, porque
+   a folhagem come primeiro o agudo. É o que faz a mata parecer maior que a tela. */
+let proxBicho=0,ultimoBicho='',proxLancha=26;
+function tocaLonge(nome,d,pan,ganho=1){
+ if(!AC||mudo||somQuebrado)return;
+ let b;try{b=amostra(nome)}catch(e){return}
+ const n=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();
+ n.buffer=b;n.playbackRate.value=1+(Math.random()-.5)*.08;
+ f.type='lowpass';f.frequency.value=Math.max(650,7000*(1-d*.88));f.Q.value=.5;
+ let saida=f;n.connect(f);
+ if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;f.connect(p);saida=p}
+ saida.connect(g).connect(mestre);
+ const dur=b.duration/Math.max(.4,n.playbackRate.value);
+ g.gain.value=.0001;n.start(AC.currentTime);
+ g.gain.setTargetAtTime(ganho*(1-d*.7),AC.currentTime,.05);
+ g.gain.setTargetAtTime(.0001,AC.currentTime+Math.max(.2,dur*.8),.28);
+}
+/* cada hora do dia tem seus bichos; com chuva, quase todos se calam */
+const BICHOS_DIA=['araponga','uirapuru','bemtevi','passaros','guariba','tucuxi','cigarras','arara','tuiuiu','cricrio'];
+const BICHOS_NOITE=['grilos','coruja','sapos','inseto_noite','jacare','boto_sopro','sapos','grilos'];
+function eventosMata(dt){
+ if(!AC||mudo||somQuebrado)return;
+ const noiteA=noite>.5,chuvaA=chuva>.4;
+ proxBicho-=dt;
+ if(proxBicho<=0){
+  const lista=chuvaA?['madeira_estala','sapos','igapó_nao_existe']
+   :noiteA?BICHOS_NOITE:BICHOS_DIA;
+  const bons=lista.filter(n=>n!==ultimoBicho&&n in SONS);
+  const nome=bons.length?bons[Math.floor(Math.random()*bons.length)]:lista[0];
+  if(nome in SONS){ultimoBicho=nome;
+   const d=Math.pow(Math.random(),.7);            /* mais perto do que longe */
+   tocaLonge(nome,d,(Math.random()*2-1)*.72,.42+Math.random()*.42)}
+  proxBicho=(chuvaA?3.4+Math.random()*4.6:2.1+Math.random()*4.3)*(noiteA?1.35:1);
+ }
+ /* de vez em quando uma voadeira passa do outro lado do rio */
+ proxLancha-=dt;
+ if(proxLancha<=0){
+  proxLancha=48+Math.random()*72;
+  if(AC.createStereoPanner&&'voadeira' in SONS){
+   let b;try{b=amostra('voadeira')}catch(e){b=null}
+   if(b){
+    const n=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter(),p=AC.createStereoPanner();
+    n.buffer=b;n.loop=true;n.playbackRate.value=.72;
+    f.type='lowpass';f.frequency.value=2600;
+    n.connect(f).connect(p).connect(g).connect(mestre);
+    const t0=AC.currentTime,lado=Math.random()<.5?-1:1;
+    p.pan.setValueAtTime(-.85*lado,t0);p.pan.linearRampToValueAtTime(.85*lado,t0+7);
+    g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.1,t0+2.4);
+    g.gain.linearRampToValueAtTime(.0001,t0+7.2);
+    n.start(t0);n.stop(t0+7.4)}}
+ }
+}
+/* a mata agora tem relógio próprio: eventosMata() roda no laço */
 /* evento do rio: de vez em quando uma voadeira passa longe (só na viagem) */
 let proxVoadeira=22+Math.random()*26;
 function eventosRio(dt){if(!AC||mudo)return;proxVoadeira-=dt;if(proxVoadeira>0)return;
@@ -1870,8 +1983,9 @@ let paisS=null,paisHora='';
    então a passagem do menu para a viagem não corta o som em nenhum ponto */
 function tocaMenu(){if(!AC||mudo)return;tocaPaisagem()}
 function paraMenu(){/* a paisagem segue tocando: nada a parar aqui */}
-/* a chegada é da gente do porto: vozes, palmas e a paisagem — nada de banda sintética */
-function tocaFesta(){if(!AC||mudo)return;tocaPaisagem();toca('torcida',.5,{rate:vario(.06)})}
+/* a chegada é da gente do porto: vozes, palmas e assobios, mais a paisagem.
+   Nada de instrumento: o som é o do lugar, não o de uma banda. */
+function tocaFesta(){if(!AC||mudo)return;tocaPaisagem();toca('porto',.62,{rate:vario(.04)})}
 function horaDaMata(){if(noite>.55)return 'noite';if(noite>.22)return 'tarde';return 'manha'}
 function tocaPaisagem(){if(!AC||mudo)return;const hora=horaDaMata();if(paisS&&paisHora===hora)return;
  const b=bufferExtra('paisagem'+hora.charAt(0).toUpperCase()+hora.slice(1));if(!b)return;
@@ -2118,7 +2232,7 @@ const SAIDA=6;let partindo=false,saidaZ=0,saiu=0;
 const origem=()=>prog.ultimo??visitados[visitados.length-1]??0;
 function atraca(){partindo=false;gate.rotation.y=0;mostraPorto(fase)}
 function parte(){const o=origem();texto('para',FASES[fase].nome);texto('de','Partida');if(o===fase){atraca();return} /* já está na cidade: começa direto no rio */
- partindo=true;saidaZ=0;saiu=t;state='sair';texto('de',FASES[o].nome);mostraPorto(o);water.material.uniforms.waterColor.value.set(T.agua||FASES[fase].agua);gate.rotation.y=Math.PI;gate.position.z=0;
+ partindo=true;saidaZ=0;saiu=t;state='sair';texto('de',FASES[o].nome);mostraPorto(o);corAguaAlvo.set(T.agua||FASES[fase].agua);gate.rotation.y=Math.PI;gate.position.z=0;
  $('aviso').textContent='⚓ '+nomeBarco()+' saindo de '+FASES[o].nome+' rumo a '+FASES[fase].nome+' — toque para pular';$('aviso').hidden=false}
 function navega(){if(state!=='sair')return;state='play';$('aviso').hidden=true}
 /* continuar custa pontos da chegada: quanto mais perto do porto, mais caro (e vale a dificuldade) */
@@ -2225,7 +2339,11 @@ const lemeForca=()=>Math.max(.5,Math.min(1.25,.5+.35*vel+.15*Math.max(0,motorAlv
 function motor(dt){
  const sobe=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);if(sobe)alav=Math.max(0,Math.min(1,alav+sobe*dt*.7));
  let alvo=motorAlvo(alav);if(dist>GOAL*APROXIMA)alvo=Math.max(.6,Math.min(1,alvo)); /* chegando: o prático mantém o barco andando */
- vel+=(forcaAgua(alvo)-forcaAgua(vel))/MASSA_M[tipo]*dt;wake.material.opacity=Math.min(1,.15+.85*Math.abs(solo()));const ws=Math.max(.55,Math.min(1.6,solo()));wake.scale.set(((tipo==='navio'||tipo==='tema')?1.3:tipo==='lancha'?.75:1)*(.7+.4*ws),.65+.55*ws,1)}
+ vel+=(forcaAgua(alvo)-forcaAgua(vel))/MASSA_M[tipo]*dt;wake.material.opacity=Math.min(1,.15+.85*Math.abs(solo()));const ws=Math.max(.55,Math.min(1.6,solo()));wake.scale.set(((tipo==='navio'||tipo==='tema')?1.3:tipo==='lancha'?.75:1)*(.7+.4*ws),.65+.55*ws,1);
+ /* a esteira longa só existe quando o barco anda; nasce junto da popa e some ao longe */
+ const andando=Math.min(1,Math.abs(solo())/1.1);
+ esteira.material.opacity=.12+.5*andando;esteira.scale.set(.55+.5*ws,.6+.6*ws,1);
+ esteiraT.offset.y=(esteiraT.offset.y-dt*.9*Math.abs(solo()))%1;}
 function zeraMotor(){alav=CRUZ;vel=1;puxando=false;calorMotor=0;fumacaAcum=0}
 let ultM='',ultK='',ultV='',ultB='';
 function alavanca(){const e=$('acel'),ver=state==='play';
@@ -2311,7 +2429,7 @@ $('btPausa').onclick=()=>pausa(true);$('segue').onclick=()=>pausa(false);$('para
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key.toLowerCase()==='p')pausa(!pausado)});
 addEventListener('resize',()=>pausado&&renderer.render(scene,camera));
 /* vetores reaproveitados: o laço principal não cria lixo para o coletor */
-const camV=V(0,0,0),olhaV=V(0,0,0),CAM_PORTO=V(-5.5,8.5,13.5),OLHA_PORTO=V(.6,-.4,-9),
+const camV=V(0,0,0),olhaV=V(0,0,0),camAlvo=V(0,0,0),olhaAlvo=V(0,0,0),camSuave=V(0,0,0),olhaSuave=V(0,0,0),CAM_PORTO=V(-5.5,8.5,13.5),OLHA_PORTO=V(.6,-.4,-9),
       OLHA_SAIDA=V(-1.6,1.4,7),ateS=V(0,0,0),olhaS=V(0,0,0);
 function frame(dt){
  t+=dt;if(state==='play')update(dt);
@@ -2323,6 +2441,20 @@ function frame(dt){
  alavanca();animaGente(t,dt);animaTemaNavio(t);for(const q of TIROS){const k=(t*q.vel+q.ph)%1,on=k<q.dur;q.m.visible=on;if(on&&q.grow)q.m.scale.setScalar(.55+k*7)}water.material.uniforms.time.value+=dt*(.6+mar*1.4);fisica(dt,flow);animaMar(dt);medidor();animaMata(dt,flow);animaBichos(dt,flow);animaCaminho(dt,flow);animaFundo(dt,flow);
  /* chão e rio correm na mesma velocidade das árvores */
  groundT.offset.y=(groundT.offset.y+dt*flow/8)%1;water.material.uniforms.corr.value+=dt*flow*.85;
+ /* a espuma da margem corre com a água e respira com a chuva */
+ espumaTex.offset.y=(espumaTex.offset.y+dt*flow*.06)%1;
+ espumaMat.opacity=.55+.14*Math.sin(t*.53)+.22*chuva;
+ /* a água muda de cor devagar: o rio não troca de tinta ao passar do porto */
+ water.material.uniforms.waterColor.value.lerp(corAguaAlvo,Math.min(1,dt*.5));
+ /* encontro das águas: a faixa do Negro desce ao lado do Solimões na perna de Maués */
+ {const naPerna=fase===3;
+  if(naPerna){
+   encontro.position.z=-(Math.max(0,GOAL-dist)*.55)+34;
+   const zz=encontro.position.z;
+   const vis=THREE.MathUtils.smoothstep(-zz,40,260)*(1-THREE.MathUtils.smoothstep(zz,-30,90));
+   encontro.material.opacity=.62*vis;encontro.visible=vis>.01;
+   if(encontro.visible)negroT.offset.y=(negroT.offset.y+dt*flow*.02)%1;
+  } else encontro.visible=false}
  passoMata=flow*dt; /* a mata inteira anda junto: um número em vez de 540 posições */
  mataDesl=(mataDesl+passoMata)%LEN;
  for(const o of things){o.m.position.set((o.x-180)/30,o.type==='star'?.8+Math.sin(t*4+o.ph)*.12:onda((o.x-180)/30,Z(o.y))*1.3,Z(o.y));
@@ -2342,15 +2474,27 @@ function frame(dt){
   saidaZ+=dt*(state==='sair'?Math.min(flow,(t-saiu)*1.6):flow);gate.position.z=saidaZ;gate.visible=state!=='menu';
   if(state!=='sair'&&(saidaZ>90||GOAL-dist<480))atraca()}
  if(!partindo){gate.position.z=-(GOAL-dist)*.35;gate.visible=state!=='menu'&&gate.position.z>-165}
- animaFogos(dt);clima(dt);ajustaSom();eventosRio(dt);
+ animaFogos(dt);clima(dt);ajustaSom();eventosRio(dt);eventosMata(dt);
  if(TEMA==='macacos'&&gate.visible)for(const g of portos)if(g&&g.visible)for(const c of g.userData.cav)patrulha(c,t);
  shake=Math.max(0,shake-dt);
  {const fb=camera.aspect<.8?68:55,fa=fb+(state==='play'?Math.max(0,Math.min(6,(solo()-1)*5)):0);if(Math.abs(camera.fov-fa)>.05){camera.fov+=(fa-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
  if(state==='menu'){const q=2.05+Math.sin(t*.25)*.3;camera.position.set(Math.sin(q)*11,4.3,Math.cos(q)*11);camera.lookAt(0,-.9,.25)}
  else{const[cy,cz,lx,lf,oy,oz]=vista();
-  camV.set(boat.position.x*lf+lx+Math.sin(t*60)*shake*.22*((tipo==='navio'||tipo==='tema')?.55:tipo==='lancha'?1:.8),cy,cz);
-  olhaV.set(boat.position.x*lf,oy,oz);
+  camAlvo.set(boat.position.x*lf+lx+Math.sin(t*60)*shake*.22*((tipo==='navio'||tipo==='tema')?.55:tipo==='lancha'?1:.8),
+   cy+Math.sin(t*1.07)*.05+Math.sin(t*1.93+.7)*.022,cz);
+  olhaAlvo.set(boat.position.x*lf,oy,oz);
   const k=state==='atracar'||state==='win'?THREE.MathUtils.smoothstep(t-chegou,0,5):0;
+  /* A câmera não é parafusada no casco: ela chega um pouco depois, e o vertical
+     mais devagar que o horizontal. O barco sobe na onda primeiro, a vista depois —
+     é esse atraso pequeno que dá a sensação de estar dentro do barco, e não de
+     estar olhando um vídeo dele. */
+  if(state==='play'||state==='atracar'||state==='win'){
+   const kx=1-Math.exp(-dt*7.5),ky=1-Math.exp(-dt*3.4);
+   camSuave.x+=(camAlvo.x-camSuave.x)*kx;camSuave.z+=(camAlvo.z-camSuave.z)*kx;
+   camSuave.y+=(camAlvo.y-camSuave.y)*ky;
+  } else camSuave.copy(camAlvo);
+  olhaSuave.lerp(olhaAlvo,1-Math.exp(-dt*9));
+  camV.copy(camSuave);olhaV.copy(olhaSuave);
   camera.position.copy(camV.lerp(CAM_PORTO,k));camera.lookAt(olhaV.lerp(OLHA_PORTO,k));
   if(state==='sair'){ /* a câmera começa na frente do barco, vendo o porto, e gira até a popa */
    const m=THREE.MathUtils.smoothstep(t-saiu,1.8,SAIDA),q=2.75+(.23-2.75)*m;

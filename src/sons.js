@@ -162,6 +162,21 @@ export const SONS={ /* interface */
    poe(o,sino(196,1.2,.3),entre(.4,2.2),.06);
   }
   return ajusta(laco(o,.3),.82)},
+ /* chegada ao porto: gente de verdade — vozes cruzadas, palmas e assobios */
+ porto:()=>{const d=7,o=buf(d);
+  /* o murmúrio de muita gente é feito de vozes somadas, não de um ruído só */
+  for(let i=0;i<44;i++){const q=entre(0,d-1.4),f=entre(170,420),dur=entre(.5,1.5);
+   poe(o,voz(dur,t=>f*(1+entre(-.05,.05)+t*.05),acaso()<.55?A:acaso()<.5?O:E,
+    {sopro:.32,vib:entre(3.5,6.5),prof:.05,at:.14,sol:dur*.55,rouco:.03}),q,entre(.07,.18))}
+  /* palmas: rajadas curtas de ruído agudo, mais juntas perto do meio */
+  for(let i=0;i<130;i++){const u=.18+Math.pow(acaso(),.75)*.72;
+   poe(o,filtro(ruido(.02,t=>Math.exp(-t*250)),'pf',entre(1500,3200),1),u*d,entre(.12,.34))}
+  /* assobios e gritos avulsos por cima */
+  for(let i=0;i<4;i++){const q=entre(.6,d-1.6),f=entre(900,1450);
+   poe(o,osc(.3,t=>f*(1+.2*Math.sin(TAU*t*2.4)),t=>env(t,.3,.03,.18)),q,.1)}
+  for(let i=0;i<8;i++){const q=entre(.3,d-1),f=entre(240,520);
+   poe(o,voz(.45,t=>f*1.26,acaso()<.5?A:O,{vib:6.5,prof:.05,at:.04}),q,.14)}
+  return ajusta(eco(o,.34,1.1),.8)},
  /* fim de viagem */
  torcida:()=>{const d=3.2,o=buf(d);poe(o,filtro(ruido(d,t=>env(t,d,.5,1.5)*(.8+.2*Math.sin(t*23))),'pf',1100,.6),0,1.6);
   for(let i=0;i<22;i++){const q=entre(0,1.6),f=entre(220,520);poe(o,voz(entre(.4,1),t=>f*(1+t*.25),acaso()<.5?E:A,{vib:entre(4,7),prof:.04,at:.1}),q,.13)}
