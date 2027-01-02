@@ -1335,9 +1335,15 @@ const regiaT=tex(256,256,g=>{g.fillStyle='#4f8a2f';g.beginPath();g.moveTo(128,12
 const capimM=balanca(foliageMat(capimT),.9,.3),aningaM=balanca(foliageMat(aningaT),.35,.5),embM=balanca(foliageMat(embT),.18,1.2),
  regiaM=new THREE.MeshLambertMaterial({map:regiaT,alphaTest:.5}),florM=mat({color:0xf6dbe8,emissive:0x3a2030}),casca=mat({color:0xb7b4a2}),cipo=mat({color:0x56492f}),acaiT=mat({color:0x74705c}),cacho=mat({color:0x2c0f33});
 /* faixas de margem: 8 de cada lado, com as peças juntas por material (leve para o celular) */
+let beiraZ=0;
 const faixas=[],BAIXO=[capimM,aningaM,regiaM,florM];
-for(const s of[-1,1])for(let n=0;n<9;n++){const lotes=new Map(),G=new THREE.Group();
- const poe=(m,g,x,y,z,rx=0,ry=0,rz=0,e=1)=>(lotes.get(m)||lotes.set(m,[]).get(m)).push(place(g,x,y,z,rx,ry,rz,e));
+/* A margem é montada inteira e fundida: uma malha por material por lado (antes eram
+   nove grupos de dez malhas, ~180 chamadas de desenho). Duas cópias deslocadas por
+   LEN fecham o laço do rio, e o custo cai para um punhado de desenhos. */
+for(const s of[-1,1]){
+ const lotes=new Map();
+ for(let n=0;n<9;n++){const off=30-n*21;
+ const poe=(m,g,x,y,z,rx=0,ry=0,rz=0,e=1)=>(lotes.get(m)||lotes.set(m,[]).get(m)).push(place(g,x,y,z+off,rx,ry,rz,e));
  const haste=(m,a,b,r0,r1)=>{const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),g=new THREE.CylinderGeometry(r1,r0,d.length(),6);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));poe(m,g,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)};
  for(let i=0;i<42;i++){const x=s*rnd(6.75,5.65),z=rnd(10.5,-10.5),e=rnd(1.15,.55),q=rnd(3.14);for(const r of[q,q+1.57])poe(capimM,card,x,.05+e*.45+(Math.abs(x)-5.8)*.45,z,0,r,0,e)}
  for(let i=0;i<55;i++){const x=s*rnd(11,6.6),z=rnd(10.5,-10.5),e=rnd(.62,.28),y=Math.min(1.3,-.6+(Math.abs(x)-5.8)*.55),q=rnd(3.14);for(const r of[q,q+1.57])poe(capimM,card,x,y+e*.42,z,0,r,0,e)}
@@ -1351,15 +1357,24 @@ for(const s of[-1,1])for(let n=0;n<9;n++){const lotes=new Map(),G=new THREE.Grou
   for(let i=0;i<7;i++){const a=i*.9,px=x+Math.cos(a)*2.6,pz=z+Math.sin(a)*2.6,py=rnd(9.6,8.6);haste(casca,[x,7.6,z],[px,py,pz],.14,.05);for(let k=0;k<14;k++)poe(leaves[k%2],card,px+rnd(1.2,-1.2),py+rnd(.6,-.3),pz+rnd(1.2,-1.2),rnd(.4,-1),rnd(6.29),rnd(6.29),rnd(1.8,1.1))}}
  for(let i=0;i<7;i++){const x=s*rnd(8.6,6.7),z=rnd(10,-10),y=rnd(3.4,2.2);haste(cipo,[x,y,z],[x+rnd(.2,-.2),.6,z+rnd(.3,-.3)],.012,.012)}
  {const x=s*rnd(5.3,4.8),z=rnd(8,-8);for(let i=0;i<6;i++){const px=x+rnd(.5,-.5),pz=z+rnd(2.6,-2.6),e=rnd(.95,.5);poe(regiaM,card,px,.045+i*.002,pz,-1.57,rnd(6.29),0,e);if(i%3===0)for(let f=0;f<5;f++)poe(florM,ball,px+Math.cos(f*1.26)*.07,.11,pz+Math.sin(f*1.26)*.07,0,0,0,.05)}}
- for(const[m,l]of lotes){const o=new THREE.Mesh(mergeGeometries(l),m);o.userData.alto=!BAIXO.includes(m);o.receiveShadow=true;G.add(o)}
- G.position.z=30-n*21;G.userData.lado=s;scene.add(G);faixas.push(G)}
+ }
+ const G=new THREE.Group();G.userData.lado=s;
+ for(const[m,l]of lotes){const o=new THREE.Mesh(mergeGeometries(l),m);o.userData.alto=!BAIXO.includes(m);o.receiveShadow=true;o.frustumCulled=false;G.add(o)}
+ const G2=G.clone();G2.userData.lado=s;
+ scene.add(G);scene.add(G2);faixas.push({a:G,b:G2,lado:s})}
 /* palafitas de ribeirinhos, com canoa e morador que acena */
 const casas=[];
-for(const[s,z0,cor]of[[-1,-22,0x2f7fb5],[1,-64,0x3f9a5c],[-1,-106,0xc4592f],[1,-148,0xd9a520]]){const C0=new THREE.Group(),b=(w,h,d,m,x,y,z)=>mesh(box(w,h,d),m,x,y,z,C0),par=mat({color:cor,roughness:.9}),jan=mat({color:0x2a2018,emissive:0xffb45a,emissiveIntensity:0}),tab=mat({color:0x8a6a48});
+for(const[s,z0,cor]of[[-1,-22,0x2f7fb5],[1,-64,0x3f9a5c],[-1,-106,0xc4592f],[1,-148,0xd9a520]]){
+ /* a casa é toda de tábuas: em vez de 30 caixinhas soltas, uma malha por material */
+ const C0=new THREE.Group(),lotesC=new Map();
+ const poeC=(m,g,x,y,z,rz=0)=>((lotesC.get(m)||lotesC.set(m,[]).get(m)).push(place(g,x,y,z,0,0,rz,1)));
+ const b=(w,h,d,m,x,y,z,rz=0)=>poeC(m,box(w,h,d),x,y,z,rz);
+ const par=mat({color:cor,roughness:.9}),jan=mat({color:0x2a2018,emissive:0xffb45a,emissiveIntensity:0}),tab=mat({color:0x8a6a48});
  for(const x of[-.7,0,.7])for(const z of[-1,1])b(.09,1.1,.09,tab,x,.55,z);b(1.9,.1,2.6,tab,0,1.1,0);b(1.4,1,1.7,par,s*.2,1.65,-.25);
- for(const sd of[-1,1]){const t=b(.95,.06,2.1,telhado,s*.2+sd*.41,2.38,-.25);t.rotation.z=-sd*.52}
+ for(const sd of[-1,1])b(.95,.06,2.1,telhado,s*.2+sd*.41,2.38,-.25,-sd*.52);
  for(const z of[-.7,.15])b(.04,.36,.34,jan,s*.2-s*.71,1.75,z);for(const z of[-1.2,-.4,.4,1.2])b(.05,.42,.05,tab,-s*.9,1.35,z);b(.05,.05,2.5,tab,-s*.9,1.56,0);
  for(let i=0;i<5;i++)b(.34,.05,.5,tab,-s*(1.05+i*.16),1.05-i*.21,1);
+ for(const[m,l]of lotesC){const o=new THREE.Mesh(mergeGeometries(l),m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;C0.add(o)}
  const canoa=mesh(new THREE.SphereGeometry(1,14,8,0,6.29,Math.PI/2,Math.PI/2),tab,-s*1.75,.2,-.4,C0);canoa.scale.set(.32,.22,1.15);canoa.material=mat({color:0x6a4a30,side:THREE.DoubleSide});
  funde(C0,canoa);povoa(C0,[{x:-s*.72,y:1.15,z:.75,h:.8,ry:0,modo:1,modelo:casas.length+2}]);
  const braco=new THREE.Group();
@@ -1447,11 +1462,20 @@ const vagaM=new THREE.PointsMaterial({color:T.vaga||0xd9ff6a,size:.11,transparen
 /* livre = o bicho aparece agora? além de não atrapalhar o porto, ele precisa estar
    dentro da névoa: o que passou para trás ou ficou longe demais não é desenhado */
 const virado=()=>gate.rotation.y?-1:1,livre=(z,meio)=>{const d=(z-gate.position.z)*virado(),dc=z-camera.position.z;
- if(dc<=-8||dc>scene.fog.far+6)return false;
+ /* dc é a distância em profundidade: negativa para a frente (para onde o rio corre),
+    positiva para trás da câmera. Antes o sinal estava trocado e isto escondia
+    justamente a margem inteira — casas, capim, vitórias-régias e bichos da beira. */
+ /* atrás da câmera ou longe demais: bicho e casa pequena não pagam a conta além daqui */
+ if(dc>8||dc<-Math.min(scene.fog.far*.42,70))return false;
  return!(gate.visible&&d<14+meio&&d>-75-meio)};
 function animaMata(dt,flow){vento.uT.value+=dt*(1+chuva);vento.uF.value=.04+chuva*.13+mar*.14;
  const bxm=boat.position.x,anda=(o,l=30)=>{o.position.z+=flow*dt;if(o.position.z>l){o.position.z-=LEN;return true}return false};
- for(const f of faixas){anda(f,40.5);const z=f.position.z,menuF=state==='menu'&&f.userData.lado>0&&z>-30&&z<24;f.visible=livre(z,10.5);for(const o of f.children)o.visible=!(menuF&&o.userData.alto)}
+ beiraZ=(beiraZ+flow*dt)%LEN;
+ {const menuB=state==='menu';
+  for(const par of faixas){const a=par.a,b=par.b;
+   a.position.z=beiraZ;b.position.z=beiraZ-LEN;a.visible=b.visible=true;
+   if(par.menu!==menuB){par.menu=menuB;
+    for(const g of[a,b])for(const o of g.children)o.visible=!(menuB&&par.lado>0&&o.userData.alto)}}}
  for(const c of casas){anda(c.g);const z=c.g.position.z,perto=z>-22&&z<6;c.g.visible=livre(z,2)&&!(state==='menu'&&c.s>0&&z>-20&&z<14);c.braco.rotation.x=perto?Math.sin(t*9)*.7:2.8;c.jan.emissiveIntensity=noite*2.2+chuva*.4}
  for(const g of garcas){const u=g.userData;if(anda(g,30)){u.voo=0;u.s=Math.random()<.5?-1:1;u.x=u.s*rnd(5.5,5.05);u.y0=u.tipo==='tuiuiu'?.68:.54;g.position.x=u.x;g.position.y=u.y0;g.rotation.z=0}
   if(!u.voo&&state==='play'&&g.position.z>-17&&g.position.z<2){u.voo=.001;if(Math.abs(u.x-bxm)<4.5)somGarca()}
@@ -1618,6 +1642,10 @@ for(let i=0;i<3;i++){
 /* os bichos da beira: poucos desenhos perto, nenhum longe, e fora do reflexo */
 const faunaBeira=[].concat(garcas,araras,capivaras,preguicas,macacos,ariranhas);
 for(const g of faunaBeira){foraDoReflexo.push(g);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+/* a margem inteira fica fora do espelho da água: o reflexo que se vê de verdade
+   é o do céu e da mata alta, e cada peça da beira custa uma chamada de desenho */
+for(const par of faixas)foraDoReflexo.push(par.a,par.b);
+for(const c of casas)foraDoReflexo.push(c.g);
 
 function animaBichos(dt,flow){
  const anda=(o,l=32)=>{o.position.z+=flow*dt;if(o.position.z>l){o.position.z-=189;return true}return false};
@@ -1817,7 +1845,7 @@ function animaCaminho(dt,flow){
  uCurva[1]+=Math.max(-dt*.5,Math.min(dt*.5,alvo-uCurva[1]));
  if(ilha.visible){ilha.position.z+=flow*dt;if(ilha.position.z>30)ilha.visible=false}
  /* longe, não descarta o que a curva traz para dentro da tela */
- for(const lista of[faixas,casas.map(c=>c.g)])for(const g of lista){const corta=g.position.z>-25&&uCurva[1]>0;if(g.userData.corta!==corta){g.userData.corta=corta;g.traverse(o=>{if(o.isMesh)o.frustumCulled=corta})}}
+ for(const lista of[faixas.flatMap(p=>[p.a,p.b]),casas.map(c=>c.g)])for(const g of lista){const corta=g.position.z>-25&&uCurva[1]>0;if(g.userData.corta!==corta){g.userData.corta=corta;g.traverse(o=>{if(o.isMesh)o.frustumCulled=corta})}}
  if(state!=='play')return;
  if(proxIlha<ILHAS_EM.length&&dist>GOAL*ILHAS_EM[proxIlha]&&!ilha.visible){proxIlha++;perigo=Math.random()<.5?-1:1;bateuIlha=false;ilha.position.z=-150;ilha.visible=true;
   avisa(perigo<0?'Ilha à frente! ⬅ Furo: mais estrelas · Paraná: calmo ➡':'Ilha à frente! ⬅ Paraná: calmo · Furo: mais estrelas ➡')}
@@ -1914,7 +1942,7 @@ const SONS_DO_TEMA=()=>[['clique'],['motor','barco'],['rio'],['chuva'],[{origina
    O laço da paisagem é o chão sonoro. Por cima dele caem eventos soltos, cada um
    a uma distância e de um lado: quanto mais longe, mais grave e mais baixo, porque
    a folhagem come primeiro o agudo. É o que faz a mata parecer maior que a tela. */
-let proxBicho=0,ultimoBicho='',proxLancha=26;
+let proxBicho=4,ultimoBicho='',proxLancha=40,bichoAte=0;
 function tocaLonge(nome,d,pan,ganho=1){
  if(!AC||mudo||somQuebrado)return;
  let b;try{b=amostra(nome)}catch(e){return}
@@ -1937,19 +1965,27 @@ function eventosMata(dt){
  const noiteA=noite>.5,chuvaA=chuva>.4;
  proxBicho-=dt;
  if(proxBicho<=0){
-  const lista=chuvaA?['madeira_estala','sapos','igapó_nao_existe']
-   :noiteA?BICHOS_NOITE:BICHOS_DIA;
-  const bons=lista.filter(n=>n!==ultimoBicho&&n in SONS);
-  const nome=bons.length?bons[Math.floor(Math.random()*bons.length)]:lista[0];
-  if(nome in SONS){ultimoBicho=nome;
-   const d=Math.pow(Math.random(),.7);            /* mais perto do que longe */
-   tocaLonge(nome,d,(Math.random()*2-1)*.72,.42+Math.random()*.42)}
-  proxBicho=(chuvaA?3.4+Math.random()*4.6:2.1+Math.random()*4.3)*(noiteA?1.35:1);
+  /* A mata de verdade não é um carrossel de bichos: entre um canto e outro há
+     silêncio. Quase quatro vezes em dez o sorteio não toca nada, e enquanto um
+     bicho está cantando nenhum outro entra. */
+  if(t<bichoAte||Math.random()<.38){
+   proxBicho=6+Math.random()*12;
+  }else{
+   const lista=chuvaA?['madeira_estala','sapos']
+    :noiteA?BICHOS_NOITE:BICHOS_DIA;
+   const bons=lista.filter(n=>n!==ultimoBicho&&n in SONS);
+   const nome=bons.length?bons[Math.floor(Math.random()*bons.length)]:lista[0];
+   if(nome in SONS){ultimoBicho=nome;
+    const d=Math.pow(Math.random(),.7);            /* mais perto do que longe */
+    tocaLonge(nome,d,(Math.random()*2-1)*.72,.34+Math.random()*.3);
+    abreEspaco();bichoAte=t+2.6}
+   proxBicho=(chuvaA?4.6+Math.random()*6:2.6+Math.random()*5.4)*(noiteA?1.9:1);
+  }
  }
  /* de vez em quando uma voadeira passa do outro lado do rio */
  proxLancha-=dt;
  if(proxLancha<=0){
-  proxLancha=48+Math.random()*72;
+  proxLancha=95+Math.random()*110;
   if(AC.createStereoPanner&&'voadeira' in SONS){
    let b;try{b=amostra('voadeira')}catch(e){b=null}
    if(b){
@@ -1979,6 +2015,13 @@ function preparaExtra(nome,fn){if(crusExtra.has(nome))return crusExtra.get(nome)
 function bufferExtra(nome){let b=bancoExtra.get(nome);if(b)return b;const d=crusExtra.get(nome);if(!d||!AC)return null;
  b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);bancoExtra.set(nome,b);return b}
 let paisS=null,paisHora='';
+/* A mata não toca num volume só: à noite ela é mais baixa, e sempre que um bicho
+   canta por perto ela abre espaço — é assim que o silêncio aparece. */
+const volumeMata=()=>noite>.55?.2:noite>.22?.26:.3;
+function abreEspaco(){if(!paisS||!AC)return;const alvo=volumeMata();
+ paisS.g.gain.setTargetAtTime(alvo*.55,AC.currentTime,.12);
+ clearTimeout(abreEspaco.t);
+ abreEspaco.t=setTimeout(()=>{if(paisS)paisS.g.gain.setTargetAtTime(volumeMata(),AC.currentTime,.9)},1500)}
 /* o menu não tem trilha própria: já é a mesma mata que o rio vai ter,
    então a passagem do menu para a viagem não corta o som em nenhum ponto */
 function tocaMenu(){if(!AC||mudo)return;tocaPaisagem()}
@@ -1991,7 +2034,7 @@ function tocaPaisagem(){if(!AC||mudo)return;const hora=horaDaMata();if(paisS&&pa
  const b=bufferExtra('paisagem'+hora.charAt(0).toUpperCase()+hora.slice(1));if(!b)return;
  const velho=paisS;paisS=null;paisHora=hora;
  const n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;n.loop=true;g.gain.value=.0001;n.connect(g).connect(mestre);n.start(0,Math.random()*b.duration*.5);
- g.gain.setTargetAtTime(.42,AC.currentTime,1.3);paisS={n,g,hora};
+ g.gain.setTargetAtTime(volumeMata(),AC.currentTime,1.3);paisS={n,g,hora};
  if(velho){try{velho.g.gain.setTargetAtTime(.0001,AC.currentTime,.8);const a=velho;setTimeout(()=>{try{a.n.stop();a.n.disconnect();a.g.disconnect()}catch(e){}},1500)}catch(e){}}}
 function paraPaisagem(){if(!paisS)return;const s=paisS;paisS=null;paisHora='';try{s.g.gain.setTargetAtTime(.0001,AC.currentTime,.5);
  setTimeout(()=>{try{s.n.stop();s.n.disconnect();s.g.disconnect()}catch(e){}},1300)}catch(e){}}
@@ -2010,7 +2053,7 @@ function ligaSom(){
  mestre=AC.createGain();mestre.gain.value=mudo?0:.85;analise=AC.createAnalyser();
  const comp=AC.createDynamicsCompressor();mestre.connect(comp);comp.connect(analise);analise.connect(AC.destination);
  ruido=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- lacoSom('rio',.3);chuvaG=lacoSom('chuva',0).g;motorS=lacoSom('motor',0,'barco');
+ lacoSom('rio',.18);chuvaG=lacoSom('chuva',0).g;motorS=lacoSom('motor',0,'barco');
  {const fn={original:'floresta',zumbi:'terror',halloween:'fundo_halloween',macacos:'fundo_macacos',natal:'natal_fundo'}[TEMA],fg={original:.1,zumbi:.13,halloween:.12,macacos:.15,natal:.13}[TEMA];if(fn)fundoS=lacoSom(fn,fg)}
  if(state==='menu')tocaMenu()
  }catch(e){somQuebrado=true;try{if(mestre)mestre.disconnect()}catch(_){}AC=null}
@@ -2046,8 +2089,10 @@ function ajustaSom(){if(!AC)return;const t0=AC.currentTime,liga=(state==='play'|
  const v={lancha:.3,barco:.45,navio:.55,tema:.55}[tipo],argM=tipo==='tema'?'navio':tipo;
  if(motorS.arg!==argM){motorS.n.stop();motorS=lacoSom('motor',0,argM);motorS.arg=argM}
  const acel=state==='play'?(1+dist/GOAL*.3)*(.65+.35*Math.abs(vel)):.8;
- motorS.n.playbackRate.setTargetAtTime(acel,t0,.3);motorS.g.gain.setTargetAtTime(liga?v:state==='menu'?v*.25:0,t0,.4);
- chuvaG.gain.setTargetAtTime(chuva*.55,t0,.2);
+ /* em marcha lenta o motor de verdade quase desaparece: só o casco range */
+ const marcha=.4+.6*Math.min(1,Math.abs(vel));
+ motorS.n.playbackRate.setTargetAtTime(acel,t0,.3);motorS.g.gain.setTargetAtTime(liga?v*marcha:state==='menu'?v*.18:0,t0,.4);
+ chuvaG.gain.setTargetAtTime(chuva>.2?(chuva-.2)*.5:0,t0,.2);
  if(state==='play'||state==='atracar')tocaPaisagem()}
 function botaoSom(){$('som').textContent=mudo?'🔇':'🔊';$('som').setAttribute('aria-label',mudo?'Ligar som':'Desligar som');const sm=$('somMenu');if(sm){sm.textContent=mudo?'🔇 Som desligado':'🔊 Som ligado';sm.classList.toggle('on',!mudo)}}
 function alternaSom(){mudo=!mudo;try{localStorage.setItem('parintins-mudo',mudo?'1':'0')}catch(e){}ligaSom();if(mestre)mestre.gain.value=mudo?0:.85;botaoSom()}$('som').onclick=alternaSom;{const sm=$('somMenu');if(sm)sm.onclick=alternaSom}botaoSom();
@@ -2825,6 +2870,12 @@ window.teste.erros=()=>(window.__erros||[]).slice(0,5);
 /* o que o último quadro mandou para a placa: desenhos e triângulos */
 /* quantos desenhos cada filho da cena custa (mede escondendo um de cada vez) */
 /* malhas desenháveis por faixa de distância da câmera */
+/* o que da margem está de fato na tela (casas, plantas e bichos da beira) */
+window.teste.beira=()=>({casas:casas.filter(c=>c.g.visible).length,
+ bichos:faixaBeira().filter(g=>g&&g.visible).length,
+ margem:faixas.filter(p=>p.a.visible).length,
+ margemEmZ:faixas.map(p=>Math.round(p.a.position.z))});
+function faixaBeira(){return faunaBeira}
 window.teste.longe=()=>{const v=new THREE.Vector3(),faixas={'0-40':0,'40-80':0,'80-120':0,'120+':0},longe=[];let n=0;
  scene.traverse(o=>{if(!o.isMesh||!o.visible)return;let vis=true;for(let q=o.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)return;
   if(o.isInstancedMesh&&o.count===0)return;o.getWorldPosition(v);const d=camera.position.distanceTo(v);n++;
