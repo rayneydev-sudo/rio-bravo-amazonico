@@ -1336,6 +1336,9 @@ const capimM=balanca(foliageMat(capimT),.9,.3),aningaM=balanca(foliageMat(aninga
  regiaM=new THREE.MeshLambertMaterial({map:regiaT,alphaTest:.5}),florM=mat({color:0xf6dbe8,emissive:0x3a2030}),casca=mat({color:0xb7b4a2}),cipo=mat({color:0x56492f}),acaiT=mat({color:0x74705c}),cacho=mat({color:0x2c0f33});
 /* faixas de margem: 8 de cada lado, com as peças juntas por material (leve para o celular) */
 let beiraZ=0;
+/* Pétala de vitória-régia tem 5 cm: não precisa de 520 triângulos. Eram 46.800
+   triângulos só de flor por margem (54% do peso dela). A bola de açaí, idem. */
+const petala=new THREE.SphereGeometry(1,7,5),baga=new THREE.SphereGeometry(1,6,4);
 const faixas=[],BAIXO=[capimM,aningaM,regiaM,florM];
 /* A margem é montada inteira e fundida: uma malha por material por lado (antes eram
    nove grupos de dez malhas, ~180 chamadas de desenho). Duas cópias deslocadas por
@@ -1350,13 +1353,13 @@ for(const s of[-1,1]){
  for(let k=0;k<3;k++){const x=s*rnd(6.9,6.1),z=rnd(9.5,-9.5);for(let i=0;i<9;i++){const px=x+rnd(.6,-.6),pz=z+rnd(.8,-.8),y=rnd(1.55,.75);haste(cipo,[x,.3,z],[px,y,pz],.025,.018);poe(aningaM,card,px,y+.12,pz,rnd(.1,-.9),rnd(6.29),rnd(.4,-.4),rnd(.75,.42))}}
  for(let k=0;k<2;k++){const x=s*rnd(8.6,6.8),z=rnd(9,-9)+(k?4:-4);for(let i=0;i<4;i++){const bx0=x+rnd(.25,-.25),bz=z+rnd(.25,-.25),h=rnd(5,3.3),tx=bx0+rnd(.9,-.9),tz=bz+rnd(.9,-.9);
    haste(acaiT,[bx0,.4,bz],[tx,h,tz],.07,.045);for(let f=0;f<7;f++){const g=new THREE.PlaneGeometry(.55,1.5,1,6),p=g.attributes.position;for(let j=0;j<p.count;j++){const u=(p.getY(j)+.75)/1.5;p.setXYZ(j,p.getX(j),u*.75-u*u*1.15,-u*1.35)}g.computeVertexNormals();poe(frondMat,g,tx,h,tz,0,f*.9+rnd(.4),0,rnd(1.1,.8))}
-   if(i%2)poe(cacho,ball,tx,h-.3,tz,0,0,0,.14)}}
+   if(i%2)poe(cacho,baga,tx,h-.3,tz,0,0,0,.14)}}
  {const x=s*rnd(9,7.4),z=rnd(9,-9),h=rnd(4.4,3);haste(casca,[x,.4,z],[x+rnd(.3,-.3),h,z],.1,.06);
   for(const[dx,dy,dz]of[[0,.5,0],[.8,.1,.3],[-.7,0,-.4],[.2,-.3,-.9],[-.3,.2,.8]]){haste(casca,[x,h-.5,z],[x+dx,h+dy,z+dz],.045,.025);for(let i=0;i<3;i++)poe(embM,card,x+dx+rnd(.35,-.35),h+dy+rnd(.2,0),z+dz+rnd(.35,-.35),-1.57+rnd(.5,-.5),rnd(6.29),0,rnd(.95,.65))}}
  if(n%4===(s>0?1:3)){const x=s*11.5,z=rnd(3,-3);haste(casca,[x,.3,z],[x,8.2,z],.55,.3);for(let i=0;i<6;i++){const a=i*1.05;haste(casca,[x+Math.cos(a)*1.3,.4,z+Math.sin(a)*1.3],[x,2.1,z],.16,.1)}
   for(let i=0;i<7;i++){const a=i*.9,px=x+Math.cos(a)*2.6,pz=z+Math.sin(a)*2.6,py=rnd(9.6,8.6);haste(casca,[x,7.6,z],[px,py,pz],.14,.05);for(let k=0;k<14;k++)poe(leaves[k%2],card,px+rnd(1.2,-1.2),py+rnd(.6,-.3),pz+rnd(1.2,-1.2),rnd(.4,-1),rnd(6.29),rnd(6.29),rnd(1.8,1.1))}}
  for(let i=0;i<7;i++){const x=s*rnd(8.6,6.7),z=rnd(10,-10),y=rnd(3.4,2.2);haste(cipo,[x,y,z],[x+rnd(.2,-.2),.6,z+rnd(.3,-.3)],.012,.012)}
- {const x=s*rnd(5.3,4.8),z=rnd(8,-8);for(let i=0;i<6;i++){const px=x+rnd(.5,-.5),pz=z+rnd(2.6,-2.6),e=rnd(.95,.5);poe(regiaM,card,px,.045+i*.002,pz,-1.57,rnd(6.29),0,e);if(i%3===0)for(let f=0;f<5;f++)poe(florM,ball,px+Math.cos(f*1.26)*.07,.11,pz+Math.sin(f*1.26)*.07,0,0,0,.05)}}
+ {const x=s*rnd(5.3,4.8),z=rnd(8,-8);for(let i=0;i<6;i++){const px=x+rnd(.5,-.5),pz=z+rnd(2.6,-2.6),e=rnd(.95,.5);poe(regiaM,card,px,.045+i*.002,pz,-1.57,rnd(6.29),0,e);if(i%3===0)for(let f=0;f<5;f++)poe(florM,petala,px+Math.cos(f*1.26)*.07,.11,pz+Math.sin(f*1.26)*.07,0,0,0,.05)}}
  }
  const G=new THREE.Group();G.userData.lado=s;
  for(const[m,l]of lotes){const o=new THREE.Mesh(mergeGeometries(l),m);o.userData.alto=!BAIXO.includes(m);o.receiveShadow=true;o.frustumCulled=false;G.add(o)}
@@ -2550,7 +2553,8 @@ function frame(dt){
    ateS.set(Math.sin(q)*4.6,6-.4*m,Math.cos(q)*(13-4.4*m));
    camera.position.set(ateS.x+(boat.position.x*lf+lx-Math.sin(.23)*4.6)*m,ateS.y+(cy-5.6)*m,ateS.z+(cz-8.4)*m);
    camera.lookAt(olhaS.copy(OLHA_SAIDA).lerp(olhaV,m))}}
- animaBotos(dt,flow);animaFesta();cine(dt);desenhaMata();renderer.render(scene,camera);
+ animaBotos(dt,flow);animaFesta();cine(dt);desenhaMata();renderer.info.reset();renderer.render(scene,camera);
+ if(mediaQ.on){mediaQ.c+=renderer.info.render.calls;mediaQ.t+=renderer.info.render.triangles;mediaQ.n++}
 }
 menu();paintFlag();
 /* tela de carregamento: monta tudo na placa de vídeo antes de liberar, para nada ser preparado no meio da viagem */
@@ -2752,10 +2756,14 @@ const clock=new THREE.Clock();
    Só desce se o aparelho não der conta; sobe de volta quando sobra folga. Nada sai do jogo. */
 const ESCALA=[1,1,.85,.75,.667],nitidez=renderer.getPixelRatio();
 let ajuste=0,quadro=0,soma=0,amostras=0,folga=0,subiu=false,teto=0,ultimo=0;
+const mediaQ={on:0,c:0,t:0,n:0};
+/* three zera o info a cada render(): com reflexo e sombra dentro do quadro isso
+   perde metade da conta. Zeramos uma vez por quadro e somamos tudo. */
+renderer.info.autoReset=false;
 /* janela deslizante para olhar a cauda (p95) e não só a média */
 const histQ=[];let histQi=0,degrauEm=0,PESO_PART=1;
 /* a sombra do sol é refeita a cada N quadros: no leve dá para espaçar bastante */
-let cadSombra=1;
+let cadSombra=1,passoAgua=0;
 let qualidade='auto';try{const q0=localStorage.getItem('parintins-qualidade');if(['auto','alta','media','leve'].includes(q0))qualidade=q0}catch(e){}
 let turbo=false;try{turbo=localStorage.getItem('parintins-turbo')==='1'}catch(e){}
 const NIVEL_Q={alta:0,media:2,leve:4};
@@ -2766,7 +2774,10 @@ let aguaRes=512;
    Agora pula a gente, os bichos, os obstáculos e as fagulhas, e roda menos vezes
    nos aparelhos fracos — o rio continua espelhado, sem custar um quadro inteiro. */
 function envolveAgua(){const r=water.onBeforeRender;
- water.onBeforeRender=function(...a){const passo=turbo?6:nivelGrafico>=2?2:nivelGrafico===1?3:4;if(ajuste&&quadro%passo)return;
+ water.onBeforeRender=function(...a){/* o espelho da água é o passe mais caro do jogo: desenha a cena inteira de novo.
+    Em quadro alternado ninguém percebe (a água já está sempre em movimento) e o
+    custo do jogo cai quase à metade; apertando, cai para um em cada quatro. */
+  const passo=passoAgua||(turbo?6:(ajuste>=2?4:2));if(quadro%passo)return;
   const esconde=[];
   for(const o of foraDoReflexo)if(o&&o.visible){o.visible=false;esconde.push(o)}
   if(gate.visible&&gate.position.z<-55){gate.visible=false;esconde.push(gate)}
@@ -2889,7 +2900,7 @@ window.teste.desenhos=()=>{const antes=renderer.info.render.calls,out=[];
  renderer.info.autoReset=false;
  for(const o of scene.children){if(!o.visible)continue;o.visible=false;renderer.info.reset();renderer.render(scene,camera);
   const sem=renderer.info.render.calls;o.visible=true;out.push([(o.type||'?')+':'+o.children.length,sem])}
- renderer.info.reset();renderer.render(scene,camera);const total=renderer.info.render.calls;renderer.info.autoReset=true;
+ renderer.info.reset();renderer.render(scene,camera);const total=renderer.info.render.calls;
  out.sort((a,b)=>a[1]-b[1]);return{total,porGrupo:out.map(([k,sem])=>k+'='+(total-sem))}};
 /* confere que as peças fundidas não perderam geometria */
 window.teste.pecas=()=>{const o=pecasFusao();let v=0;for(const m of o)v+=m.geometry.attributes.position.count;
@@ -2912,6 +2923,24 @@ window.teste.cena=()=>{const r=renderer.info;window.__pecas=pecas.length;let obj
  const porFilho=scene.children.map(o=>{let n=0,m=0;o.traverse(q=>{n++;if(q.isMesh&&q.visible)m++});return[o.type+':'+n+'/'+m+'@'+o.position.x.toFixed(0)+','+o.position.y.toFixed(0)+','+o.position.z.toFixed(0)+'#'+Object.keys(o.userData).join('')]});
  return{desenhos:r.render.calls,triangulos:r.render.triangles,objetos:objs,objetosVisiveis:vis,
   geometrias:r.memory.geometries,texturas:r.memory.textures,programas:r.programs?r.programs.length:0,matas:lotesMata.length,instancias:lotesMata.reduce((n,o)=>n+o.count,0),cartoes:lotesCartao.length,cartoesVivos:lotesCartao.reduce((n,l)=>n+l.o.count,0),impostor:impostorLigado,turbo,porFilho}};
+/* peso da cena por grupo de topo: onde estão os triângulos */
+window.teste.pesos=(alvo)=>{const out=[];
+ const raiz=alvo===undefined?scene.children:scene.children[alvo].children;
+ raiz.forEach((o,i)=>{const nome=alvo===undefined?i:(o.name||i);let tris=0,malhas=0;const mats=new Set();
+  o.traverse(q=>{if(!q.isMesh)return;malhas++;const g=q.geometry;if(!g)return;
+   tris+=g.index?g.index.count/3:(g.attributes&&g.attributes.position?g.attributes.position.count/3:0);
+   const ms=Array.isArray(q.material)?q.material:[q.material];for(const m of ms)if(m)mats.add(m.name||(m.color&&m.color.getHexString?'#'+m.color.getHexString():'?'))});
+  if(tris>200)out.push({i:nome,tipo:o.type,tris:Math.round(tris),malhas,mats:[...mats].slice(0,4).join(' '),pos:o.position.toArray().map(v=>Math.round(v))})});
+ out.sort((a,b)=>b.tris-a.tris);return out};
+/* liga/desliga um grupo de topo pelo índice de teste.pesos(): serve para medir */
+/* média de desenhos/triângulos por quadro, com reflexo e sombra incluídos */
+window.teste.media=(on)=>{if(on){mediaQ.on=1;mediaQ.c=mediaQ.t=mediaQ.n=0}else mediaQ.on=0;
+ return mediaQ.n?{desenhos:+(mediaQ.c/mediaQ.n).toFixed(0),triangulos:+(mediaQ.t/mediaQ.n).toFixed(0),quadros:mediaQ.n}:{quadros:0}};
+window.teste.passo=v=>{passoAgua=v|0;return passoAgua||'auto'};
+/* quanto pesa cada material da margem (o maior grupo depois da mata) */
+window.teste.margem=()=>faixas.slice(0,1).flatMap(par=>par.a.children.map(o=>({tris:Math.round(o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position.count/3),
+ alto:!!o.userData.alto,map:o.material.map?('mapa'+(o.material.alphaTest?':corte':'')):'cor'+(o.material.side===2?':duas':''),cor:o.material.color?o.material.color.getHexString():'-'}))).sort((a,b)=>b.tris-a.tris);
+window.teste.oculta=(i,v=1)=>{const o=scene.children[i];if(o)o.visible=!v;return !!o};
 window.teste.audio=()=>({paisagem:paisHora||'-',menu:state==='menu'&&!!paisS,emCurso:!!paisS,extras:crusExtra.size,prontos:bancoExtra.size,voadeira:Math.round(proxVoadeira),quebrado:somQuebrado});
 window.teste.desempenho=()=>{const o=histQ.slice().sort((a,b)=>a-b);return{qualidade,degrau:ajuste,pixel:+renderer.getPixelRatio().toFixed(2),cauda:o.length?Math.round(o[Math.floor(o.length*.95)]):0,media:o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):0,particulas:PESO_PART,sombraCad:cadSombra,bruma:brumas.filter(m=>m.visible).length,sol:!!solGlow.visible}};
 window.teste.fauna=()=>({capivaras:capivaras.length,preguicas:preguicas.length,macacos:macacos.length,ariranhas:ariranhas.length,garacas:garcas.length,araras:araras.length,botos:botos.map(o=>({tipo:o.userData.tipo,modo:o.userData.modo||'-',vis:o.visible}))});
