@@ -157,6 +157,28 @@ celular fraco aguenta. O trabalho foi cortar isso sem tirar nada da tela.
   quadro (coletor de lixo) **-43%**, `setProgram` **-64%**, `projectObject` **-68%**,
   `renderBufferDirect` **-53%**.
 
+### 👁️ Os truques do olho (LOD, impostores, névoa e ralo)
+
+Fui atrás dos métodos que os jogos usam para enganar a vista: só o que está perto é
+bem trabalhado, o resto é sugestão. O que entrou nesta versão — sem mexer em um pixel
+do desenho:
+
+- **Névoa mais curta no aparelho fraco** (132 m no leve, 170 m no médio, 212 m na alta,
+  onde o clima já cuida dela). O que a névoa cobre deixa de ser desenhado: é o
+  "distance culling" clássico.
+- **Ralo da mata distante**: no leve e no médio, uma árvore em cada três some depois
+  dos 92 m — exatamente onde a névoa pesa e o olho não conta árvore. As matrizes
+  continuam ordenadas por distância, então a conta da névoa segue igual e **não há
+  nenhum desenho extra**.
+- **Resultado medido** (mesmo cenário, mesma máquina, duas rodadas): triângulos por
+  quadro **280.871 → 158.389 no médio (-44%)** e **239.747 → 204.775 no leve (-15%)**;
+  na alta, nada mudou de propósito (aparelho forte mantém a mata inteira). CPU ficou
+  **igual** — o ganho é de placa de vídeo, que é o que trava no celular.
+
+Ficaram mapeados, prontos para decidir: **impostores** (árvore distante como cartão
+pintado, 2 triângulos no lugar de ~400), **LOD por protótipo** (versão simplificada da
+mesma árvore), **oclusão por chunks** e **porta/bicho com detalhe só de perto**.
+
 Ferramenta nova no repositório: `ferramentas/perfil.js` (grava um perfil de CPU de
 7 s de jogo) e as sondas `teste.cena()`, `teste.longe()` e `teste.pecas()`.
 

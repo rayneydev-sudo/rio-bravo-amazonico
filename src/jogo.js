@@ -216,6 +216,8 @@ for(let i=0;i<54;i++){const z=26-i*3.5;for(const s of[-1,1]){
    só é desenhado o pedaço da mata que está dentro da névoa. Custo por quadro:
    ~20 escritas de número, nenhum upload de matriz. */
 const lotesMata = [], NEBLINA_MAX = 160;
+/* até esta distância a mata é desenhada inteira; daqui para lá ela é ralada */
+const PERTO_MATA = 92;
 let ordemMata = forest.filter(g => (g.userData.nivel || 0) <= nivelGrafico);
 let passoMata = 0, mataDesl = 0, mataQ = 0;
 
@@ -236,22 +238,27 @@ function montaMata() {
     }
   }
   const m = new THREE.Matrix4(), desl = new THREE.Matrix4().makeTranslation(0, 0, -LEN);
+  /* no aparelho mais fraco, uma árvore em cada três some depois dos 92 m: é onde a
+     névoa já pesa e o olho não conta árvore. Um lote só (nenhum desenho extra) e
+     as matrizes seguem ordenadas por distância, então a conta da névoa continua igual. */
+  const ralar = nivelGrafico <= 1;
   for (const l of lotes.values()) {
     /* ordena por altura decrescente: as primeiras instâncias são as mais próximas,
        então "desenhar as N primeiras" = "desenhar o que está dentro da névoa" */
     const idx = l.zs.map((_, i) => i).sort((a, b) => l.zs[b] - l.zs[a]);
-    const o = new THREE.InstancedMesh(l.geo, l.mat, idx.length);
+    const fim = ralar ? idx.filter(i => l.zs[i] > -PERTO_MATA || ((i >> 1) % 3)) : idx;
+    const o = new THREE.InstancedMesh(l.geo, l.mat, fim.length);
     o.castShadow = l.sombra && nivelGrafico >= 1;
-    o.userData = {sombra: l.sombra, perto: l.perto, zs: new Float32Array(idx.length)};
+    o.userData = {sombra: l.sombra, perto: l.perto, zs: new Float32Array(fim.length)};
     o.frustumCulled = false;
     o.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    for (let i = 0; i < idx.length; i++) {
-      o.userData.zs[i] = l.zs[idx[i]];
-      m.copy(l.mats[idx[i]]); if (idx[i] % 2) m.premultiply(desl);
+    for (let i = 0; i < fim.length; i++) {
+      o.userData.zs[i] = l.zs[fim[i]];
+      m.copy(l.mats[fim[i]]); if (fim[i] % 2) m.premultiply(desl);
       o.setMatrixAt(i, m);
     }
     o.instanceMatrix.needsUpdate = true;
-    o.count = idx.length;
+    o.count = fim.length;
     scene.add(o); lotesMata.push(o);
   }
 }
@@ -1705,7 +1712,7 @@ function clima(dt){
  const f=scene.fog;
  /* noite e rio bravo: só no impossível; no porto o tempo acalma para ver a chegada */
  const f_=emFesta(),no=f_?.95:dif==='impossivel'&&state!=='atracar'&&state!=='win'?1:0,passo_=dt*(f_?.35:.7);noite+=Math.max(-passo_,Math.min(passo_,no-noite));mar+=Math.max(-dt*.7,Math.min(dt*.7,(dif==='impossivel'&&state!=='atracar'&&state!=='win'?1:0)-mar));
- const longe=state==='menu'?0:recuoNevoa(),pertoQ=[45,54,66][nivelGrafico],longeQ=[150,178,212][nivelGrafico],nn=(neblina?11:pertoQ-chuva*(pertoQ-25))+longe,fim=(neblina?36:longeQ-chuva*(longeQ*.5))+longe,k=Math.min(1,dt*1.5);
+ const longe=state==='menu'?0:recuoNevoa(),pertoQ=[45,54,66][nivelGrafico],longeQ=[132,170,212][nivelGrafico] /* leve enxerga menos longe: menos mata, bicho e porto no quadro */,nn=(neblina?11:pertoQ-chuva*(pertoQ-25))+longe,fim=(neblina?36:longeQ-chuva*(longeQ*.5))+longe,k=Math.min(1,dt*1.5);
  f.near+=(nn-f.near)*k;f.far+=(fim-f.far)*k;
  proxRaio-=dt;
  if(chuva>.6&&proxRaio<=0){proxRaio=dif==='impossivel'?rnd(3.8,1.8):rnd(6,3);flash=1;if(state==='play')somTrovao();
