@@ -91,6 +91,9 @@ Com o console aberto (ou pelo WebView), o jogo expõe:
 | `teste.cena()` | desenhos, triângulos, objetos, programas, lotes e instâncias da mata |
 | `teste.longe()` | malhas desenháveis por faixa de distância (acha o que está fora da névoa) |
 | `teste.pecas()` | confere a fusão das peças do casco (malhas × vértices) |
+| `teste.mata()` | árvores na frente da câmera, triângulos cheios × cartões e desenhos da mata |
+| `teste.tris()` | triângulos por grupo da cena (acha quem está pesando) |
+| `teste.turbo` / botão **Modo turbo** nos ajustes | liga impostores, névoa curta, sombra leve e reflexo espaçado |
 | `teste.erros()` | os últimos erros que o jogo registrou (vazio = tudo bem) |
 
 ## 6. Perfil de CPU (`perfil.js`)
