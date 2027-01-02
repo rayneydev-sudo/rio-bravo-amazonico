@@ -28,6 +28,9 @@ function ajusta(x,pico=.9){let m=1e-6;for(const v of x)m=Math.max(m,Math.abs(v))
 /* emenda o fim no começo, para repetir sem estalo */
 function laco(x,s=.4){const m=Math.floor(s*SR),y=x.slice(0,x.length-m);for(let i=0;i<m;i++){const k=i/m;y[i]=y[i]*Math.sqrt(k)+x[x.length-m+i]*Math.sqrt(1-k)}return y}
 
+/* sintetiza uma peça uma única vez e reaproveita: a paisagem repete muito */
+const MEMO=new Map();
+const vez=(k,f)=>{let v=MEMO.get(k);if(!v)MEMO.set(k,v=f());return v};
 /* ---------- peças ---------- */
 const sino=(f,d,v=1)=>{const o=buf(d);for(const[r,a,k]of[[1,1,3],[2.76,.45,5],[5.4,.2,8],[8.9,.08,11]])poe(o,osc(d,f*r,t=>a*Math.exp(-t*k/d)*Math.min(1,t/.002)),0,v);return o};
 const madeira=(f,d=.22)=>{const o=buf(d);for(const[r,a]of[[1,1],[3.9,.35],[9.2,.12]])poe(o,osc(d,f*r,t=>a*Math.exp(-t*26*Math.sqrt(r))));poe(o,filtro(ruido(.02,t=>1-t/.02),'pf',f*5,1),0,.8);return o};
@@ -47,10 +50,15 @@ const tambor=(f,d,pele=.5)=>{const o=buf(d);poe(o,osc(d,t=>f*(1+.7*Math.exp(-t*3
 const casco=v=>{const o=buf(.12);poe(o,madeira(entre(520,780),.1),0,v);poe(o,baque(entre(90,120),.1),0,v*.6);return o};
 
 /* ---------- os sons ---------- */
-export const SONS={ /* interface */
+export const SONS={/* interface */
  clique:()=>ajusta(madeira(620,.12),.5),
- /* pegar o prêmio */
- estrela:()=>{const o=buf(.6);[[1046,0],[1318,.06],[1568,.12]].forEach(([f,q])=>poe(o,madeira(f/2,.25),q,.8));poe(o,sino(2093,.45,.35),.12);poe(o,sino(2637,.4,.2),.18);return ajusta(eco(o,.25,.35),.8)},
+ /* pegar o prêmio */ estrela:()=>{const o=buf(1.1);
+  /* pegar o prêmio: o "ploc" de uma fruta caindo na água e um canto curto de uirapuru */
+  poe(o,filtro(osc(.13,t=>300*Math.exp(-t*14)+90,t=>Math.exp(-t*26)),'pb',900),0,1.2);
+  poe(o,filtro(ruido(.09,t=>Math.exp(-t*45)),'pb',2600),.01,.5);
+  for(const[q,f]of[[.16,2900],[.3,3200],[.44,2700]])
+   poe(o,osc(.1,t=>f*(1-.05*t/.1),t=>Math.min(1,t/.014)*Math.min(1,(.1-t)/.04)),q,.5);
+  return ajusta(eco(o,.4,.8,2),.55)},
  p_zumbi:()=>{const o=buf(.55);poe(o,filtro(ruido(.22,t=>env(t,.22,.01)),'pf',t=>500+t*5000,3),0,2.5);for(let i=0;i<9;i++)poe(o,bolha(entre(120,420),.06),entre(0,.2),.5);
   poe(o,voz(.3,t=>170-t*260,t=>mescla(U,A,t*5),{rouco:.2}),.18,.7);return ajusta(eco(o,.2,.25),.85)},
  p_halloween:()=>{const o=buf(.9);[1175,1397,1760,2331].forEach((f,i)=>poe(o,sino(f,.6,.5),i*.07));poe(o,osc(.5,t=>600+t*1500,t=>env(t,.5,.1)*.12),.1);return ajusta(eco(o,.45,.6,1.4),.75)},
@@ -91,10 +99,27 @@ export const SONS={ /* interface */
   return ajusta(eco(o,.35,.7,1.6),.5)},
  /* madeira velha gemendo: os destroços */
  rangido:()=>{const o=buf(1.8);for(const[q,f,d]of[[0,170,.7],[.55,118,.9]])poe(o,filtro(osc(d,t=>f*(1+.35*Math.sin(t*5))+(acaso()-.5)*40,t=>env(t,d,.12,.3)*(.6+.4*Math.sin(t*52)),'serra'),'pf',f*5,5),q,1.4);for(let i=0;i<7;i++)poe(o,madeira(entre(180,420),.12),entre(0,1.5),.35);return ajusta(eco(o,.3,.6),.75)},
- /* apitos: várias cornetas levemente desafinadas, com sopro de vapor */
- apito:(tipo='barco')=>{const[fs,d]={lancha:[[466,587,698],.75],barco:[[233,294,349],1.35],navio:[[98,123,147],2.1]}[tipo],o=buf(d);
-  for(const f of fs)for(const det of[.994,1,1.007])poe(o,osc(d,t=>f*det*(1-.02*Math.exp(-t*18)),t=>env(t,d,.07,.3),'serra',det*7),0,.2);
-  const s=filtro(o,'pb',tipo==='navio'?700:tipo==='barco'?1500:3000,.9);poe(s,filtro(ruido(d,t=>env(t,d,.04,.3)),'pf',fs[2]*4,1.5),0,.25);return ajusta(eco(s,.35,1.1,1.6),.85)},
+ /* apitos: várias cornetas levemente desafinadas, com sopro de vapor */ apito:(tipo='barco')=>{
+  /* Buzina de embarcação de verdade. Barco regional e gaiola usam buzina de ar de
+     dois trompetes — as marinhas de 12 V de fábrica medem 315 Hz e 375 Hz — e o
+     batimento lento entre as duas notas é o que dá aquele "som de porto".
+     Lancha pequena usa buzina elétrica aguda, em dois toques curtos. */
+  if(tipo==='lancha'){
+   const o=buf(.9);
+   for(const q of[0,.26]){
+    for(const f of[440,490])
+     poe(o,osc(.16,t=>f*(1-.012*t/.16),t=>env(t,.16,.012,.05),'serra'),q,.16);
+    poe(o,filtro(ruido(.16,t=>env(t,.16,.01,.05)),'pf',2600),q,.05)}
+   return ajusta(eco(o,.3,.4,1.4),.8)}
+  const grave=tipo==='navio', d=grave?1.6:1.05;
+  const o=buf(d);
+  for(const f of (grave?[246,311]:[315,375]))
+   for(const[r,a]of[[1,1],[2,.3],[3,.13],[4,.06]])
+    poe(o,osc(d,t=>f*r*(1-.008*t/d)*(1+.0025*Math.sin(TAU*5.5*t)),
+      t=>env(t,d,.05,grave?.5:.4)),0,a*(grave?.42:.34));
+  /* o ar passando pelos trompetes */
+  poe(o,filtro(ruido(d,t=>env(t,d,.03,.35)),'pa',grave?900:1300,.7),0,.05);
+  return ajusta(eco(o,.4,grave?1.2:.9,grave?2.6:2),.86)},
  trovao:()=>{const d=3.6,o=buf(d);for(let i=0;i<14;i++)poe(o,filtro(ruido(.09,t=>Math.exp(-t*45)),'pa',900),entre(0,.35),entre(.3,1)*(i<4?1.4:.6));
   poe(o,filtro(ruido(d,t=>Math.min(1,t/.08)*Math.exp(-t*1.1)*(.6+.4*Math.sin(t*13+Math.sin(t*5)*3))),'pb',t=>700*Math.exp(-t*.8)+70),.1,6);poe(o,osc(2,t=>48-t*8,t=>env(t,2,.1,1.6)),.15,.8);return ajusta(eco(o,.3,1,2),1)},
  fogo:()=>{const o=buf(1.7);poe(o,osc(.45,t=>500+t*2600+60*Math.sin(t*90),t=>env(t,.45,.1,.1)*.18));poe(o,baque(75,.5),.46,1);
@@ -136,32 +161,37 @@ export const SONS={ /* interface */
   for(let i=0;i<4;i++)poe(o,voz(.15,t=>320+i*30+t*650,U,{sopro:.3,at:.02}),3.2+i*.2,.35);
   for(let i=0;i<4;i++)poe(o,voz(.15,t=>320+i*30+t*650,U,{sopro:.3,at:.02}),7.8+i*.2,.3);
   return ajusta(laco(o,.7),.55)},
- /* o "popopô" do motor regional: cada explosão é um estalo grave */
- motor:(tipo='barco')=>{const d=3,o=buf(d);
-  if(tipo==='lancha'){ /* motor de popa dois-tempos: chiado alto, falhando de vez em quando */
-   poe(o,filtro(osc(d,t=>118+22*Math.sin(TAU*t/2.7),t=>.5+.5*Math.pow(Math.max(0,Math.sin(TAU*31*t)),1.5),'serra'),'pf',t=>700+500*Math.sin(TAU*t/1.9),2),0,.9);
-   poe(o,filtro(ruido(d,t=>(.55+.45*Math.sin(TAU*31*t+1))*(acaso()<.001?.15:1)),'pf',3400,1),0,.35);
-   poe(o,filtro(osc(d,59,1,'serra'),'pb',240),0,.5);
-   for(let i=0;i<96;i++){const q=i/32+entre(-.002,.002);if(acaso()<.06)continue;poe(o,filtro(ruido(.03,t=>Math.exp(-t*120)),'pf',2200,1.5),q,.5)}
-  }else if(tipo==='barco'){ /* diesel do barco regional: batida grave e redonda, com corpo de madeira */
-   const hz=10.5;
-   for(let i=0;i<Math.round(d*hz);i++){const q=i/hz+entre(-.002,.002),forte=i%2?.8:1;
-    poe(o,osc(.16,t=>92*(1+.55*Math.exp(-t*46)),t=>Math.exp(-t*26)),q,forte);
-    poe(o,filtro(ruido(.05,t=>Math.exp(-t*75)),'pb',620),q,.85*forte);
-    if(i%3===0)poe(o,madeira(entre(150,190),.12),q,.16)}
-   poe(o,filtro(osc(d,47,1,'serra'),'pb',180),0,.3);
-   poe(o,filtro(ruido(d,t=>.5+.3*Math.sin(TAU*hz*t)),'pb',210),0,.4);
-  }else{ /* navio: dieselzão lento, vibração no casco e cavitação da hélice */
-   const hz=6;
-   for(let i=0;i<Math.round(d*hz);i++){const q=i/hz,forte=i%2?.85:1;
-    poe(o,osc(.22,t=>58*(1+.4*Math.exp(-t*30)),t=>Math.exp(-t*16)),q,forte);
-    poe(o,filtro(ruido(.09,t=>Math.exp(-t*38)),'pb',240),q,.7*forte)}
-   poe(o,filtro(osc(d,t=>47+1.5*Math.sin(TAU*t/3),1,'serra'),'pb',150),0,.5);
-   poe(o,filtro(osc(d,94,t=>.4+.3*Math.sin(TAU*t/1.3),'serra'),'pb',300),0,.25);
-   poe(o,filtro(ruido(d,t=>.5+.5*Math.sin(TAU*hz*t+1.2)),'pf',t=>380+90*Math.sin(TAU*t/2.2),1.2),0,.3);
-   poe(o,sino(196,1.2,.3),entre(.4,2.2),.06);
+ /* o "popopô" do motor regional: cada explosão é um estalo grave */ motor:(tipo='barco')=>{
+  /* Motor de centro de barco regional (diesel marítimo de 4 cilindros, ~1200 rpm).
+     O que se ouve de longe é a explosão de cada cilindro, não um tom puro: por isso
+     o som é feito de ciclos, cada um com seu jitter de tempo e de força, com o giro
+     passeando devagar e o casco de madeira ressoando por baixo. */
+  const d=tipo==='navio'?3.6:tipo==='lancha'?3:3.2, o=buf(d);
+  const hz=tipo==='navio'?33:tipo==='lancha'?72:44, f0=tipo==='navio'?33:tipo==='lancha'?72:44;
+  const grande=tipo==='navio', rabeta=tipo==='lancha';
+  const giro=t=>1+.012*Math.sin(TAU*t/(d*.8)+1.1)+.006*Math.sin(TAU*t*.37);
+  const ciclos=Math.round(d*hz);
+  for(let i=0;i<ciclos;i++){
+   const q=i/hz+(acaso()-.5)*.0022, forte=(i%2?.86:1)*(.9+acaso()*.2)*giro(q);
+   /* explosão: tom que cai rápido, o soco do diesel */
+   poe(o,osc(.2,t=>f0*giro(q)*(1+.7*Math.exp(-t*55)),t=>Math.exp(-t*24)*Math.min(1,t/.0016)),q,forte);
+   /* harmônico seco, o "taque" que se ouve no trapiche */
+   poe(o,osc(.12,t=>f0*giro(q)*2.02,t=>Math.exp(-t*42)*.35),q,forte);
+   /* escape: sopro filtrado logo atrás da explosão */
+   poe(o,filtro(ruido(.09,t=>Math.exp(-t*62)),'pb',grande?420:760),q+.004,.9*forte);
+   /* injetor/biela: estalo curtíssimo, metálico */
+   if(i%2===0)poe(o,filtro(ruido(.012,t=>Math.exp(-t*420)),'pa',grande?2600:4200,.9),q+.01,.22*forte);
+   /* casco de madeira respondendo */
+   if(i%4===0)poe(o,madeira(grande?entre(110,150):entre(150,210),.1),q+.006,.09*forte);
   }
-  return ajusta(laco(o,.3),.82)},
+  /* corpo contínuo: o ronco que fica por baixo de tudo */
+  poe(o,filtro(osc(d,t=>f0*giro(t)*.5,t=>.42+.06*Math.sin(TAU*t/.9),'serra'),'pb',grande?140:190),0,grande?.5:.45);
+  poe(o,filtro(osc(d,t=>f0*giro(t),t=>.2+.04*Math.sin(TAU*t/1.3),'serra'),'pb',rabeta?420:320),0,.25);
+  /* hélice batendo a água */
+  poe(o,filtro(ruido(d,t=>.16+.1*Math.pow(Math.max(0,Math.sin(TAU*hz/2*t)),2)),'pb',700,1.1),0,grande?1.1:.75);
+  /* água passando no casco */
+  poe(o,filtro(ruido(d,t=>.12+.05*Math.sin(TAU*t/2.1)),'pb',1500),0,.5);
+  return ajusta(laco(o,.35),.9)},
  /* chegada ao porto: gente de verdade — vozes cruzadas, palmas e assobios */
  porto:()=>{const d=7,o=buf(d);
   /* o murmúrio de muita gente é feito de vozes somadas, não de um ruído só */
@@ -182,7 +212,16 @@ export const SONS={ /* interface */
   for(let i=0;i<22;i++){const q=entre(0,1.6),f=entre(220,520);poe(o,voz(entre(.4,1),t=>f*(1+t*.25),acaso()<.5?E:A,{vib:entre(4,7),prof:.04,at:.1}),q,.13)}
   for(let i=0;i<50;i++)poe(o,filtro(ruido(.015,t=>Math.exp(-t*300)),'pf',1800,1),entre(.2,2.6),entre(.4,1));return ajusta(eco(o,.3,.6),.7)},
  derrota:(tema)=>{const o=buf(2.4),metal=(f,d,q)=>{const s=buf(d);for(const k of[.996,1.004])poe(s,osc(d,t=>f*k*(1+.012*Math.sin(t*30)),t=>env(t,d,.05,d*.4),'serra'),0,.4);poe(o,filtro(s,'pb',t=>1600-t*700),q)};
-  if(tema==='halloween'||tema==='natal'){[440,415,392,311].forEach((f,i)=>poe(o,sino(f,1.1),i*.32,.7))}else{const k=tema==='zumbi'?.6:1;metal(311*k,.34,.1);metal(294*k,.34,.46);metal(277*k,.34,.82);metal(233*k,1.1,1.18)}
+  if(tema==='halloween'||tema==='natal'){[440,415,392,311].forEach((f,i)=>poe(o,sino(f,1.1),i*.32,.7))}
+  else if(tema==='original'){ /* nada de melodia triste: o motor engasga e a mata continua */
+   let q=0;
+   while(q<2.1){const f=44*(1-.5*Math.min(1,q/2.1));
+    poe(o,osc(.2,t=>f*(1+.7*Math.exp(-t*50)),t=>Math.exp(-t*22)*Math.min(1,t/.002)),q,.9*(1-q/2.6));
+    poe(o,filtro(ruido(.08,t=>Math.exp(-t*55)),'pb',700),q+.004,.7*(1-q/2.6));
+    q+=1/(40*(1-.5*Math.min(1,q/2.1)))}
+   poe(o,filtro(ruido(2.2,t=>.16+.06*Math.sin(TAU*t/1.7)),'pb',900),.2,.8);
+   poe(o,voz(.5,t=>520-t*40,U,{sopro:.5,rouco:.3,at:.08}),1.5,.15)}
+  else{const k=tema==='zumbi'?.6:1;metal(311*k,.34,.1);metal(294*k,.34,.46);metal(277*k,.34,.82);metal(233*k,1.1,1.18)}
   if(tema==='macacos')[0,.35,.7,1.18].forEach(q=>poe(o,tambor(65,.6),q,.8));return ajusta(eco(o,.3,.8),.85)},
  /* ---------- ambiente: a mata e cada tema ---------- */
  bemtevi:()=>{const o=buf(1.3),pio=(f0,f1,d,q)=>{poe(o,osc(d,t=>f0+(f1-f0)*t/d,t=>env(t,d,.015,d*.35)),q);poe(o,osc(d,t=>(f0+(f1-f0)*t/d)*2,t=>env(t,d,.015)*.18),q)};pio(2100,2500,.16,0);pio(2700,2300,.1,.24);pio(3200,2000,.38,.4);return ajusta(eco(o,.45,.9,2),.45)},
@@ -237,55 +276,6 @@ Object.assign(SONS,{
    return ajusta(laco(o,.6),.5)}});}
 /* =====================================================================
    AMAZÔNIA 1.0 — carimbó pau-e-corda + fauna real da várzea (v1.1)
-   Tudo modelado aqui, sem gravação de terceiros: instrumentos do carimbó
-   (curimbó, maracá, milheiro, reco-reco, banjo, flauta) e bichos da
-   Amazônia (araponga, cricrió, uirapuru, arara, guariba, sapos, grilos,
-   boto-vermelho e tucuxi).
-   ===================================================================== */
-
-/* ---------- instrumentos do carimbó ---------- */
-/* curimbó: tronco escavado coberto de couro. O maior faz a marcação (grave),
-   os dois menores fazem repique e virada (síncopes). A pele é batida com a mão. */
-function curimbo(f=52,d=.6,forca=1,aberto=true){
- const o=buf(d);
- /* pele esticada: tom cai rápido depois do soco */
- poe(o,osc(d,t=>f*(1+(aberto?.55:.3)*Math.exp(-t*38)),t=>Math.exp(-t*(aberto?7.5:15)/d)*Math.min(1,t/.0018)),0,forca);
- poe(o,osc(d,t=>f*1.585,t=>forca*.22*Math.exp(-t*17/d)),0,1);
- /* tronco oco: modos inarmônicos da madeira */
- for(const[r,a,k]of[[2.36,.2,8],[3.83,.13,12],[6.09,.075,17]])poe(o,osc(d,f*r,t=>a*forca*Math.exp(-t*k/d)),0,1);
- /* mão encontrando o couro */
- poe(o,filtro(ruido(.045,t=>Math.exp(-t*80)),'pb',forca> .8?1500:1000),0,.45*forca);
- return o}
-const maraca=()=>{const o=buf(.16);
- /* cabaça com sementes: ruído granulado em duas faixas */
- poe(o,filtro(ruido(.16,t=>Math.exp(-t*11)*(.6+.4*Math.sin(TAU*46*t))),'pa',4200,1.1),0,1.5);
- poe(o,filtro(ruido(.1,t=>Math.exp(-t*26)),'pa',7600,1.4),0,.8);
- for(let i=0;i<14;i++)poe(o,filtro(ruido(.008,t=>Math.exp(-t*400)),'pa',entre(3000,9000)),entre(0,.13),entre(.1,.4));
- return ajusta(o,.55)};
-const milheiro=()=>{const o=buf(.13);
- /* lata de milho (xeque-xeque): chocalho metálico agudo */
- for(const f of[5200,6900,8300,10500])poe(o,osc(.13,f*entre(.98,1.02),t=>Math.exp(-t*52)*Math.min(1,t/.0012)),entre(0,.004),.22);
- poe(o,filtro(ruido(.07,t=>Math.exp(-t*46)),'pa',6800,1.2),0,.7);
- return ajusta(o,.42)};
-const reco=(raspa=.34)=>{const o=buf(raspa);
- /* reco-reco de bambu: vareta raspando os talhos */
- poe(o,filtro(ruido(raspa,t=>(.5+.5*Math.sin(TAU*34*t))*Math.min(1,t/.02)*Math.min(1,(raspa-t)/.06)),'pa',entre(1800,3200),1.6),0,1.7);
- for(let i=0;i<Math.round(raspa*26);i++)poe(o,filtro(ruido(.01,t=>Math.exp(-t*260)),'pa',entre(2200,4500)),i*.038+entre(0,.012),entre(.15,.5));
- return ajusta(o,.5)};
-/* banjo: corda pinçada (Karplus-Strong), o coração harmônico do carimbó */
-function banjo(f,d=1.1,v=1){const N=Math.max(2,Math.round(SR/f)),linha=new Float32Array(N);
- for(let i=0;i<N;i++)linha[i]=acaso()*2-1;
- const o=buf(d);let idx=0;
- for(let i=0;i<o.length;i++){const a=linha[idx],b=linha[(idx+1)%N];o[i]=a*v;linha[idx]=(a+b)*.5*.9965;idx=(idx+1)%N}
- poe(o,filtro(ruido(.012,t=>Math.exp(-t*320)),'pa',f*6),0,.25); /* palheta */
- return o}
-/* flauta de bambu: sopro + corpo, com vibrato leve */
-function flauta(f,d=.42,v=1,vib=5){const o=buf(d);
- poe(o,osc(d,t=>f*(1+.006*Math.sin(TAU*vib*t)+.004*Math.sin(TAU*vib*2.3*t)),t=>Math.min(1,t/.045)*Math.min(1,(d-t)/.11)),0,v);
- poe(o,osc(d,f*2,t=>Math.min(1,t/.03)*Math.min(1,(d-t)/.1)*.16),0,v);
- poe(o,filtro(ruido(d,t=>Math.min(1,t/.05)*Math.min(1,(d-t)/.14)),'pf',f*2.6,.8),0,v*.16);
- return o}
-
 /* ---------- fauna da várzea ---------- */
 /* araponga-da-amazônia: o "martelo" da mata, som metálico altíssimo e curto */
 const araponga=()=>{const d=1.5,o=buf(d);
@@ -349,17 +339,6 @@ const cachoeira=()=>{const d=3.4,o=buf(d);
 
 Object.assign(SONS,{
  /* instrumentos */
- curimbo_mar:()=>ajusta(eco(curimbo(48,.62,1,true),.2,.7),.95),
- curimbo_rep:()=>ajusta(curimbo(78,.36,.85,true),.8),
- curimbo_vir:()=>ajusta(curimbo(96,.28,.8,false),.7),
- maraca:()=>maraca(),
- milheiro:()=>milheiro(),
- reco_reco:()=>reco(.34),
- reco_curto:()=>reco(.16),
- banjo_do:()=>ajusta(banjo(196,1.4,1),.7),
- banjo_sol:()=>ajusta(banjo(392,1.1,1),.65),
- flauta_do:()=>ajusta(flauta(294,.4,1),.6),
- flauta_sol:()=>ajusta(flauta(392,.34,1),.6),
  /* fauna */
  araponga:()=>araponga(),
  cricrio:()=>cricrio(),
@@ -372,59 +351,6 @@ Object.assign(SONS,{
  igarape:()=>igarape(),
  cachoeira:()=>cachoeira()});
 
-/* ---------- cama sonora do carimbó (menu e festa) ----------
-   Compasso de 2 tempos a 104 BPM; a semicolcheia vale 0,1442 s.
-   Curimbó grave na marcação, dois menores no repique, maracá e milheiro
-   costurando, banjo nos acordes e a flauta levando a melodia. */
-const S16=60/104/4;
-const MEMO=new Map();
-/* sintetiza uma peça uma única vez e reaproveita (a percussão repete muito) */
-const vez=(k,f)=>{let v=MEMO.get(k);if(!v)MEMO.set(k,v=f());return v};
-const CARIMBO_MEL=[[0,72,3],[3,76,2],[5,79,3],[8,76,3],[11,74,2],[13,72,3],[16,74,3],[19,77,2],[21,81,3],[24,79,3],[27,76,2],[29,74,3],
- [32,72,3],[35,76,2],[37,79,3],[40,81,3],[43,79,2],[45,76,3],[48,74,3],[51,72,2],[53,67,4],[56,72,3],[59,74,2],[61,76,3],
- [64,79,3],[67,81,2],[69,83,3],[72,81,3],[75,79,2],[77,76,3],[80,74,4],[84,72,4],[88,67,3],[91,72,5]];
-const ACORDES=[[48,52,55],[45,48,52],[41,45,48],[43,47,50]]; /* C · Am · F · G */
-function carimbo(nBars=12,festa=false){
- const d=nBars*8*S16,o=buf(d);
- const hz=m=>440*Math.pow(2,(m-69)/12);
- for(let b=0;b<nBars;b++){
-  const t0=b*8*S16,comp=ACORDES[b%4];
-  /* curimbó: marcação (grave) no 1, no contratempo e antes do 2 */
-  poe(o,vez('c48a',()=>curimbo(48,.62,1,true)),t0,1);
-  poe(o,vez('c48s',()=>curimbo(48,.5,1,false)),t0+3*S16,.55);
-  poe(o,vez('c48a',()=>curimbo(48,.62,1,true)),t0+6*S16,.7);
-  /* repique e virada dos dois tambores menores */
-  poe(o,vez('c78',()=>curimbo(78,.32,1)),t0+2*S16,.7);
-  poe(o,vez('c78',()=>curimbo(78,.32,1)),t0+5*S16,.55);
-  poe(o,vez('c96',()=>curimbo(96,.26,1,false)),t0+4*S16,.6);
-  poe(o,vez('c96',()=>curimbo(96,.26,1,false)),t0+7*S16,.5);
-  if(festa&&b%4===3)poe(o,vez('c96',()=>curimbo(96,.26,1,false)),t0+7.5*S16,.8);
-  /* maracá e milheiro */
-  for(let i=0;i<8;i++){
-   const q=t0+i*S16;
-   poe(o,vez('mar',maraca),q,i%2?.5:.85);
-   if(i%2)poe(o,vez('mil',milheiro),q,.55);
-   if(festa&&i%4===3)poe(o,vez('mil',milheiro),q+.5*S16,.4)}
-  /* reco-reco nos contratempos, alternando */
-  if(b%2===0)poe(o,vez('reco3',()=>reco(.3)),t0+2*S16,.9);else poe(o,vez('reco1',()=>reco(.16)),t0+6*S16,.8);
-  /* banjo em arpejo de colcheias */
-  const arp=[0,1,2,1,0,2,1,2];
-  for(let i=0;i<8;i++){const m=comp[arp[i]]+(i>3?12:0);poe(o,vez('b'+m,()=>banjo(hz(m),1.2,.9)),t0+i*S16,.55)}
-  /* contrabaixo: raiz do acorde nos dois tempos */
-  const baixo=vez('bx'+comp[0],()=>filtro(osc(.42,t=>hz(comp[0]-12)*(1+.06*Math.exp(-t*22)),t=>Math.exp(-t*5)*Math.min(1,t/.01)),'pb',420));
-  for(const i of[0,4])poe(o,baixo,t0+i*S16,.85);
- }
- /* flauta: melodia (leva 1 com a segunda voz uma oitava abaixo) */
- for(const[q,m,dur]of CARIMBO_MEL){
-  if(q>=nBars*8)break;
-  poe(o,vez('f'+m+'_'+dur,()=>flauta(hz(m),dur*S16*.92,.85)),q*S16,1);
-  poe(o,vez('fl'+m+'_'+dur,()=>flauta(hz(m-12),dur*S16*.9,.5)),q*S16,1)}
- if(festa){ /* final com virada de tambores */
-  const q=(nBars-1)*8*S16;
-  for(let i=0;i<4;i++){poe(o,vez('c96',()=>curimbo(96,.26,1,false)),q+6*S16+i*S16*.5,.9);poe(o,vez('c78',()=>curimbo(78,.32,1)),q+6.25*S16+i*S16*.5,.7)}
-  poe(o,vez('c48f',()=>curimbo(48,.9,1,true)),q+7.5*S16,1.2);
-  for(let i=0;i<10;i++)poe(o,vez('mil',milheiro),q+6*S16+i*.05*S16,.5)}
- return ajusta(eco(laco(o,.55),.16,.55,1),festa?.82:.7)}
 
 /* ---------- paisagem sonora por hora do dia ---------- */
 function paisagem(hora='manha',dur=13){
@@ -463,14 +389,23 @@ const tuiuiu=()=>{const d=2.2,o=buf(d);
  for(let i=0;i<5;i++)poe(o,madeira(entre(700,1100),.06),.12+i*.14,.5);
  return ajusta(eco(o,.5,1.3,2.4),.45)};
 /* voadeira passando longe: motor dois tempos com o tom caindo ao se afastar */
-const voadeira=()=>{const d=5.5,o=buf(d);
- for(let i=0;i<Math.round(d*9);i++){const q=i/9,forca=Math.exp(-Math.pow((q-d*.45)/(d*.3),2));
-  poe(o,osc(.14,t=>78*(1+.12*Math.exp(-t*20)),t=>Math.exp(-t*14)),q,.55*forca);
-  poe(o,filtro(ruido(.08,t=>Math.exp(-t*30)),'pb',300),q,.35*forca)}
- poe(o,filtro(osc(d,t=>92-.004*t,t=>.12*Math.exp(-Math.pow((t-d*.45)/(d*.34),2)),'serra'),'pb',700),0,.5);
- poe(o,filtro(osc(d,t=>47-.002*t,t=>.22*Math.exp(-Math.pow((t-d*.45)/(d*.3),2))),'pb',240),0,.7);
- for(let i=0;i<3;i++)poe(o,agua(.5,.3),d*.35+i*.9,.4);
- return ajusta(eco(o,.55,1.6,2.8),.42)};
+const voadeira=()=>{
+ /* a voadeira que passa do outro lado do rio: o mesmo diesel de ciclos do barco,
+    só que longe — o agudo se perde na água e no ar, e a nota cai ao se afastar */
+ const d=5.5,o=buf(d),hz=58;
+ const passa=q=>Math.exp(-Math.pow((q-d*.45)/(d*.28),2));
+ const dop=q=>1+.045*Math.tanh((d*.45-q)/.6);
+ for(let i=0;i<Math.round(d*hz);i++){
+  const q=i/hz+(acaso()-.5)*.002; if(q>d-.25)break;
+  const v=passa(q)*dop(q); if(v<.012)continue;
+  const f=52*dop(q);
+  poe(o,osc(.16,t=>f*(1+.6*Math.exp(-t*50)),t=>Math.exp(-t*26)*Math.min(1,t/.002)),q,.8*v);
+  poe(o,filtro(ruido(.07,t=>Math.exp(-t*60)),'pb',600),q+.003,.6*v);
+  if(i%3===0)poe(o,filtro(ruido(.01,t=>Math.exp(-t*400)),'pa',3000),q+.008,.12*v);
+ }
+ poe(o,filtro(ruido(d,t=>.1*passa(t)*(1+.1*Math.sin(TAU*t/1.9))),'pb',700),0,.7);
+ poe(o,filtro(ruido(d,t=>.06*passa(t)),'pb',1600),0,.5);
+ return ajusta(eco(o,.45,1.4,2.4),.55)};
 /* madeira estalando: casco de canoa e trapiche velho */
 const madeira_estala=()=>{const d=.8,o=buf(d);
  for(const[r,a,k]of[[1,1,5],[2.61,.5,7],[4.7,.3,11]]){
