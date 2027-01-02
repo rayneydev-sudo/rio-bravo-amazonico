@@ -204,23 +204,92 @@ for(let i=0;i<54;i++){const z=26-i*3.5;for(const s of[-1,1]){
   plant(protos[2+Math.floor(rnd(2))],s*rnd(11,8.5),z+rnd(1.8,-1.8),rnd(1.2,.8),true,2);
   plant(protos[Math.floor(rnd(2))],s*rnd(19,15.5),z+rnd(2,-2),rnd(1.55,1.15),false,2)}}
  seed=seedMata}
-const lotesMata=[];
-{const l=new Map();for(const g of forest){const u=g.userData;u.lotes=u.parts.map(([ge,m])=>{const k=ge.uuid+m.uuid+u.sombra;
-  let e=l.get(k);if(!e)l.set(k,e={ge,m,sombra:u.sombra,n:0});e.n++;return e})}
- for(const e of l.values()){const o=e.mesh=new THREE.InstancedMesh(e.ge,e.m,e.n);o.castShadow=e.sombra;o.userData.sombra=e.sombra;o.frustumCulled=false;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(o);lotesMata.push(o)}
- for(const g of forest)g.userData.lotes=g.userData.lotes.map(e=>e.mesh)}
-/* as mais próximas primeiro; arbustos e árvores sem sombra que ficaram atrás da câmera nem são desenhados */
-let ordemMata=forest.filter(g=>(g.userData.nivel||0)<=nivelGrafico),olhar=new THREE.Vector3();
-let mataQ=0;
-function desenhaMata(){mataQ++;if(nivelGrafico<=0&&mataQ>2&&mataQ%3)return; /* no leve, 1 em cada 3 quadros */
- camera.getWorldDirection(olhar);const n=Math.hypot(olhar.x,olhar.z)||1,fx=olhar.x/n,fz=olhar.z/n,
-  dist_=g=>(g.position.x-camera.position.x)*fx+(g.position.z-camera.position.z)*fz;
- ordemMata.sort((a,b)=>dist_(a)-dist_(b));for(const o of lotesMata)o.count=0;
- for(const g of ordemMata){if(!g.visible||!g.userData.sombra&&dist_(g)<-8)continue;g.updateMatrix();for(const o of g.userData.lotes)o.setMatrixAt(o.count++,g.matrix)}
- for(const o of lotesMata)o.instanceMatrix.needsUpdate=true}
+/* ---------- a mata sem trabalho por quadro ----------
+   Antes, a cada quadro: ordenação das ~540 árvores por distância, uma matriz
+   recalculada por árvore e o buffer inteiro reenviado para a placa de vídeo —
+   além de desenhar árvores que a névoa já escondia (o nevoeiro fecha em 150 m e
+   a mata tem 189 m).
+   Agora cada lote é um InstancedMesh com as matrizes FIXAS (duas cópias, uma
+   deslocada de LEN, o que dá o laço do rio de graça) e o deslocamento é uma
+   propriedade do objeto: por quadro só se escreve `position.z` e `count`.
+   O `count` vem de uma busca binária numa lista de alturas já ordenada, então
+   só é desenhado o pedaço da mata que está dentro da névoa. Custo por quadro:
+   ~20 escritas de número, nenhum upload de matriz. */
+const lotesMata = [], NEBLINA_MAX = 160;
+let ordemMata = forest.filter(g => (g.userData.nivel || 0) <= nivelGrafico);
+let passoMata = 0, mataDesl = 0, mataQ = 0;
+
+function montaMata() {
+  for (const o of lotesMata) { if (o.parent) o.parent.remove(o); o.dispose(); }
+  lotesMata.length = 0;
+  const lotes = new Map();
+  for (const t of ordemMata) {
+    const u = t.userData;
+    const perto = Math.abs(t.position.x) < 11.2;          /* faixa que tapa o barco no menu */
+    t.updateMatrix();
+    for (const [geo, mat] of u.parts) {
+      const k = geo.uuid + mat.uuid + (u.sombra ? 1 : 0) + (perto ? 1 : 0);
+      let l = lotes.get(k);
+      if (!l) { l = {geo, mat, sombra: u.sombra, perto, zs: [], mats: []}; lotes.set(k, l); }
+      l.zs.push(t.position.z); l.zs.push(t.position.z - LEN);
+      l.mats.push(t.matrix.clone()); l.mats.push(t.matrix.clone());
+    }
+  }
+  const m = new THREE.Matrix4(), desl = new THREE.Matrix4().makeTranslation(0, 0, -LEN);
+  for (const l of lotes.values()) {
+    /* ordena por altura decrescente: as primeiras instâncias são as mais próximas,
+       então "desenhar as N primeiras" = "desenhar o que está dentro da névoa" */
+    const idx = l.zs.map((_, i) => i).sort((a, b) => l.zs[b] - l.zs[a]);
+    const o = new THREE.InstancedMesh(l.geo, l.mat, idx.length);
+    o.castShadow = l.sombra && nivelGrafico >= 1;
+    o.userData = {sombra: l.sombra, perto: l.perto, zs: new Float32Array(idx.length)};
+    o.frustumCulled = false;
+    o.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    for (let i = 0; i < idx.length; i++) {
+      o.userData.zs[i] = l.zs[idx[i]];
+      m.copy(l.mats[idx[i]]); if (idx[i] % 2) m.premultiply(desl);
+      o.setMatrixAt(i, m);
+    }
+    o.instanceMatrix.needsUpdate = true;
+    o.count = idx.length;
+    scene.add(o); lotesMata.push(o);
+  }
+}
+/* quantas instâncias estão dentro da névoa (zs vem em ordem decrescente) */
+function dentroDaNevoa(zs, limite) {
+  let lo = 0, hi = zs.length;
+  if (hi === 0 || zs[0] <= limite) return 0;
+  if (zs[hi - 1] > limite) return hi;
+  while (lo < hi) { const md = (lo + hi) >> 1; if (zs[md] > limite) lo = md + 1; else hi = md; }
+  return lo;
+}
+function desenhaMata() {
+  mataQ++;
+  const nevoa = scene.fog ? scene.fog.far : 150;
+  const limite = -(nevoa + 6) - mataDesl;      /* névoa relativa à posição das instâncias */
+  const noMenu = state === 'menu', chegando = gate.visible && gate.position.z > -60;
+  for (const o of lotesMata) {
+    o.position.z = mataDesl;
+    o.count = dentroDaNevoa(o.userData.zs, limite);
+    o.visible = o.count > 0 && !(o.userData.perto && (noMenu || chegando));
+  }
+}
 
 /* ---------- barco regional ---------- */
 const mesh=(g,m,x=0,y=0,z=0,parent)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent&&parent.add(o);return o};
+/* junta peças soltas (as do casco, por exemplo) numa malha por material:
+   o mesmo barco que gastava ~90 desenhos passa a gastar ~10 */
+function fundePecas(lista){const porMat=new Map(),solhas=[];
+ for(const o of lista){if(!o||!o.isMesh||Array.isArray(o.material))continue;
+  if(o.material.transparent||o.material.alphaTest>0){const c=o.clone();c.castShadow=c.receiveShadow=false;solhas.push(c);continue}
+  let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+  if(!q.attributes.uv)q.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count*2),2));
+  if(!q.attributes.normal)q.computeVertexNormals();
+  o.updateMatrix();q.applyMatrix4(o.matrix);
+  const l=porMat.get(o.material)||(porMat.set(o.material,[]),porMat.get(o.material));l.push(q)}
+ const saida=solhas.slice();for(const[ma,l]of porMat){const g=mergeGeometries(l);if(!g)continue;
+  const o=new THREE.Mesh(g,ma);o.castShadow=o.receiveShadow=false;saida.push(o)}
+ return saida}
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 /* junta as peças paradas de um grupo (uma por material): o mesmo desenho com bem menos trabalho */
 function funde(g,fora){const l=new Map();for(const o of[...g.children]){if(!o.isMesh||o.isInstancedMesh||o===fora)continue;o.updateMatrix();
@@ -631,13 +700,15 @@ const gold=mat({color:0xffc62e,metalness:.7,roughness:.28,emissive:0x8a5a00});
 const logEnd=mat({map:tex(128,128,(g)=>{g.fillStyle='#b88a55';g.fillRect(0,0,128,128);g.strokeStyle='#765030';g.lineWidth=3;for(let r=6;r<64;r+=9){g.beginPath();g.arc(64,64,r,0,7);g.stroke()}})});
 const ball=new THREE.SphereGeometry(1,20,14),cone=new THREE.ConeGeometry(.055,.13,5);
 const blob=(p,m,x,y,z,a,b,c)=>mesh(ball,m,x,y,z,p).scale.set(a,b,c);
+/* as peças do casco já fundidas (uma vez só) para barquinhos e obstáculos */
+let cachePecas=null;const pecasFusao=()=>cachePecas||(cachePecas=fundePecas(pecas));
 const moldes={};
 function makeThing(type){const v=type==='log'&&TEMA==='halloween'?Math.floor(Math.random()*3):0,k=type+v,g=(moldes[k]||(moldes[k]=molda(type,v))).clone();queueMicrotask(()=>g.traverse(o=>o.frustumCulled=false));
  if(type==='croc')g.userData.tail=g.getObjectByName('rabo');return g}
 function molda(type,v){const g=new THREE.Group();
  if((type==='recreio'||type==='canoa')&&APOCALIPSE){const d=destroco(type,pecas,TEMA);if(TEMA==='macacos'){const e=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.4),new THREE.MeshBasicMaterial({map:wakeT,transparent:true,depthWrite:false}));e.rotation.set(-Math.PI/2,0,Math.PI);e.position.set(0,.03,type==='canoa'?-2.4:-3.9);if(type==='recreio')d.add(e)}return d}
  if(type==='recreio'||type==='canoa'){const c=new THREE.Group();c.rotation.y=Math.PI;g.add(c); /* proa virada para quem vem */
-  if(type==='recreio'){for(const o of pecas){const k=o.clone();k.traverse(a=>a.castShadow=false);c.add(k)}c.scale.setScalar(.6)}
+  if(type==='recreio'){for(const o of pecasFusao())c.add(o.clone());c.scale.setScalar(.6)}
   else{const m=cor=>new THREE.MeshLambertMaterial({color:cor}),p=(ge,ma,x,y,z)=>mesh(ge,ma,x,y,z,c),verde=m(0x1f8a63),mad=m(0x8a5a34),pele=m(0x9a6440);
    p(new THREE.BoxGeometry(.85,.3,2.1),verde,0,.2,0);p(new THREE.BoxGeometry(.9,.07,2.14),m(0xf2c230),0,.37,0);p(new THREE.BoxGeometry(.62,.04,1.9),mad,0,.4,0);
    for(const s of[-1,1])p(new THREE.ConeGeometry(.6,.9,4).rotateY(Math.PI/4).rotateX(s*Math.PI/2).scale(1,.36,1),verde,0,.2,s*1.5); /* proa e popa afiladas */
@@ -669,6 +740,8 @@ function molda(type,v){const g=new THREE.Group();
  return g}
 
 /* ---------- chegada: um porto para cada fase ---------- */
+/* o que o reflexo da água não precisa desenhar */
+const foraDoReflexo=[];
 const gate=new THREE.Group();scene.add(gate);
 const FASES=[
  {nome:'Parintins',meta:2000,agua:0x5a3b16,porto:'PORTO DE PARINTINS',ola:'BEM-VINDO A PARINTINS'},
@@ -1030,7 +1103,7 @@ if(APOCALIPSE){const mad=Cp(0x5a3c22),saco=Cp(0x8a7a50,1),ferro=Cp(0x33302c,.5);
 /* junta por material */
 P.updateMatrixWorld(true);const g=new Map();P.traverse(o=>{if(o.isMesh){const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);(g.get(o.material)||g.set(o.material,[]).get(o.material)).push(q)}});
 for(const[m,l]of g){const o=mesh(mergeGeometries(l),m,0,0,0,G);o.castShadow=false}
-for(const[x,z,r,e=1]of atracados){const k=new THREE.Group();for(const o of pecas)k.add(o.clone());k.position.set(x,0,z);k.rotation.y=r;k.scale.setScalar(e);G.add(k)}
+for(const[x,z,r,e=1]of atracados){const k=new THREE.Group();for(const o of pecasFusao())k.add(o.clone());k.position.set(x,0,z);k.rotation.y=r;k.scale.setScalar(e);G.add(k)}
 for(const x of[2,6])mesh(new THREE.CylinderGeometry(.07,.07,3.4,8),azul,x,n===1?2.8:2.2,-6,G);
 const py=n===1?4.3:3.6;
 letreiro(F.porto,4.6,.7,4,py,-5.9,0,'#0f55c9','#fff');
@@ -1193,7 +1266,11 @@ const araras=['vermelha','azul','vermelha','azul','vermelha'].map((tipo,i)=>{con
 const vagaG=new THREE.BufferGeometry(),vaga=[...Array(130)].map((_,i)=>[(i%2?1:-1)*rnd(9,5),rnd(2.6,.4),rnd(10,-60),rnd(6.29)]),vagaP=new Float32Array(390);vagaG.setAttribute('position',new THREE.BufferAttribute(vagaP,3));
 const vagaM=new THREE.PointsMaterial({color:T.vaga||0xd9ff6a,size:.11,transparent:true,depthWrite:false,fog:false}),vagas=new THREE.Points(vagaG,vagaM);vagas.frustumCulled=false;scene.add(vagas);
 /* esconde o que ficaria dentro do porto ou na frente da câmera do menu */
-const virado=()=>gate.rotation.y?-1:1,livre=(z,meio)=>{const d=(z-gate.position.z)*virado();return!(gate.visible&&d<14+meio&&d>-75-meio)};
+/* livre = o bicho aparece agora? além de não atrapalhar o porto, ele precisa estar
+   dentro da névoa: o que passou para trás ou ficou longe demais não é desenhado */
+const virado=()=>gate.rotation.y?-1:1,livre=(z,meio)=>{const d=(z-gate.position.z)*virado(),dc=z-camera.position.z;
+ if(dc<=-8||dc>scene.fog.far+6)return false;
+ return!(gate.visible&&d<14+meio&&d>-75-meio)};
 function animaMata(dt,flow){vento.uT.value+=dt*(1+chuva);vento.uF.value=.04+chuva*.13+mar*.14;
  const bxm=boat.position.x,anda=(o,l=30)=>{o.position.z+=flow*dt;if(o.position.z>l){o.position.z-=LEN;return true}return false};
  for(const f of faixas){anda(f,40.5);const z=f.position.z,menuF=state==='menu'&&f.userData.lado>0&&z>-30&&z<24;f.visible=livre(z,10.5);for(const o of f.children)o.visible=!(menuF&&o.userData.alto)}
@@ -1359,6 +1436,11 @@ for(let i=0;i<3;i++){
  grp.position.set(s*5,-.12,-10-i*46);
  grp.userData={s,x:s*(4.8+Math.random()*.7),fase:Math.random()*6.28,partes};
  scene.add(grp);ariranhas.push(grp)}
+
+/* os bichos da beira: poucos desenhos perto, nenhum longe, e fora do reflexo */
+const faunaBeira=[].concat(garcas,araras,capivaras,preguicas,macacos,ariranhas);
+for(const g of faunaBeira){foraDoReflexo.push(g);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+
 function animaBichos(dt,flow){
  const anda=(o,l=32)=>{o.position.z+=flow*dt;if(o.position.z>l){o.position.z-=189;return true}return false};
  const ap=(a,b,k)=>a+(b-a)*Math.min(1,k);
@@ -2140,7 +2222,8 @@ function frame(dt){
  alavanca();animaGente(t,dt);animaTemaNavio(t);for(const q of TIROS){const k=(t*q.vel+q.ph)%1,on=k<q.dur;q.m.visible=on;if(on&&q.grow)q.m.scale.setScalar(.55+k*7)}water.material.uniforms.time.value+=dt*(.6+mar*1.4);fisica(dt,flow);animaMar(dt);medidor();animaMata(dt,flow);animaBichos(dt,flow);animaCaminho(dt,flow);animaFundo(dt,flow);
  /* chão e rio correm na mesma velocidade das árvores */
  groundT.offset.y=(groundT.offset.y+dt*flow/8)%1;water.material.uniforms.corr.value+=dt*flow*.85;
- for(const g of forest){g.position.z+=flow*dt;if(g.position.z>30)g.position.z-=LEN}
+ passoMata=flow*dt; /* a mata inteira anda junto: um número em vez de 540 posições */
+ mataDesl=(mataDesl+passoMata)%LEN;
  for(const o of things){o.m.position.set((o.x-180)/30,o.type==='star'?.8+Math.sin(t*4+o.ph)*.12:onda((o.x-180)/30,Z(o.y))*1.3,Z(o.y));
   const k=THREE.MathUtils.smoothstep(o.y,-420,-190);o.m.position.y-=(1-k)*(o.type==='star'?.3:.55);o.m.scale.setScalar((.15+k*.85)*(o.curto||1));
   if(o.barco){const x=o.m.position.x,z=o.m.position.z;o.m.position.y=onda(x,z)*.8+Math.sin(t*2+o.ph)*.03;o.m.rotation.z=Math.sin(t*1.6+o.ph)*.025+o.v*.001;o.m.scale.setScalar(.4+.6*k);if(APOCALIPSE)deriva(o,t,dt,TEMA);
@@ -2158,7 +2241,6 @@ function frame(dt){
   saidaZ+=dt*(state==='sair'?Math.min(flow,(t-saiu)*1.6):flow);gate.position.z=saidaZ;gate.visible=state!=='menu';
   if(state!=='sair'&&(saidaZ>90||GOAL-dist<480))atraca()}
  if(!partindo){gate.position.z=-(GOAL-dist)*.35;gate.visible=state!=='menu'&&gate.position.z>-165}
- for(const g of forest){const z=(g.position.z-gate.position.z)*virado();g.visible=!(gate.visible&&z<14&&(g.position.x*virado()>-12||z<-18)&&z>-75)&&!(state==='menu'&&g.position.x>0&&g.position.z>-18&&g.position.z<14)}
  animaFogos(dt);clima(dt);ajustaSom();eventosRio(dt);
  if(TEMA==='macacos'&&gate.visible)for(const g of portos)if(g&&g.visible)for(const c of g.userData.cav)patrulha(c,t);
  shake=Math.max(0,shake-dt);
@@ -2386,7 +2468,17 @@ const NIVEL_Q={alta:0,media:2,leve:4};
 const DESC_Q={auto:'Automático: o visual aprimorado fica no meio-termo e o jogo reduz sozinho apenas se o aparelho travar.',alta:'Alta hiper-realista (pesada): resolução maior, reflexo da água em alta definição, sombras densas, materiais mais ricos e mata bem mais cheia. Pode aquecer e gastar mais bateria.',media:'Média: meio-termo entre a leve atual e a alta — visual bem melhor sem pesar tanto.',leve:'Leve: exatamente o visual atual, para aparelhos fracos.'};
 function pintaConfig(){document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===qualidade));document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===sensibilidade));document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(botoesVirar?'1':'0')));document.querySelectorAll('.descQualidade').forEach(e=>e.textContent=DESC_Q[qualidade]);const pf=$('perfilAtual');if(pf)pf.textContent='· '+({alta:'Hiper-realista',media:'Média',leve:'Leve',auto:'Automático'})[qualidade]}
 let aguaRes=512;
-function envolveAgua(){const r=water.onBeforeRender;water.onBeforeRender=function(...a){if(!ajuste||quadro%2)r.apply(this,a)}}
+/* O reflexo da água é o passe mais caro do jogo: ele desenha a cena inteira de novo.
+   Agora pula a gente, os bichos, os obstáculos e as fagulhas, e roda menos vezes
+   nos aparelhos fracos — o rio continua espelhado, sem custar um quadro inteiro. */
+function envolveAgua(){const r=water.onBeforeRender;
+ water.onBeforeRender=function(...a){const passo=nivelGrafico>=2?2:nivelGrafico===1?3:4;if(ajuste&&quadro%passo)return;
+  const esconde=[];
+  for(const o of foraDoReflexo)if(o&&o.visible){o.visible=false;esconde.push(o)}
+  if(gate.visible&&gate.position.z<-55){gate.visible=false;esconde.push(gate)}
+  for(const q of things)if(q.m.visible){q.m.visible=false;esconde.push(q.m)}
+  for(const o of scene.children)if((o.isPoints||o.isSprite)&&o.visible){o.visible=false;esconde.push(o)}
+  try{r.apply(this,a)}finally{for(const o of esconde)o.visible=true}}}
 function trocaAgua(res){if(res===aguaRes)return;const velha=water,nova=montaAgua(res,velha);scene.remove(velha);scene.add(nova);water=nova;envolveAgua();velha.material.dispose();velha.dispose();aguaRes=res}
 envolveAgua();
 function criaAmbienteGrafico(){try{
@@ -2419,7 +2511,7 @@ function aplicaPerfilGrafico(){
  ajustaMateriais();
  {const vistos=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[])){if(!m||vistos.has(m)||m.map!==groundT)continue;vistos.add(m);const b=nivelGrafico>0?groundT:null;if(m.bumpMap!==b){m.bumpMap=b;m.needsUpdate=true}m.bumpScale=nivelGrafico>=2?.8:nivelGrafico===1?.4:0}})}
  ordemMata=forest.filter(g=>(g.userData.nivel||0)<=nivelGrafico);
- for(const o of lotesMata)o.castShadow=nivelGrafico>=2?true:!!o.userData.sombra;
+ montaMata();
  pM.size=nivelGrafico>=2?.17:nivelGrafico===1?.15:.13}
 function defineQualidade(q,salvar=true){qualidade=NIVEL_Q[q]!==undefined?q:'auto';if(qualidade==='auto'){teto=0;folga=0;subiu=false;soma=amostras=0}else{teto=NIVEL_Q[qualidade];ajusta(teto)}aplicaPerfilGrafico();if(salvar)try{localStorage.setItem('parintins-qualidade',qualidade)}catch(e){}pintaConfig();if(pausado)renderer.render(scene,camera)}
 function defineSensibilidade(v){sensibilidade=['suave','normal','rapida'].includes(v)?v:'normal';try{localStorage.setItem('parintins-sensibilidade',sensibilidade)}catch(e){}pintaConfig()}
@@ -2472,9 +2564,31 @@ preparar().then(()=>{let quadros=0;clock.getDelta();
   quadro++;if(!cadSombra||!(quadro%cadSombra))renderer.shadowMap.needsUpdate=true;
   frame(Math.max(.001,Math.min(.05,clock.getDelta())));if(++quadros===4)libera()}))}).catch(e=>{window.falhou&&window.falhou();throw e});
 window.teste={get x(){return Math.round(bx)},get vidas(){return lives},outro(tp,x,y){novoBarco(tp,x,y)},pecas(){return[pecas.length,things.filter(o=>o.barco).map(o=>[o.type,Math.round(o.x),Math.round(o.y)])]},get motor(){return[+alav.toFixed(2),+vel.toFixed(2),Math.round(dist),+solo().toFixed(2),Math.round(Math.max(0,solo())*KMH_CRUZ)]},fumaca(){return{tipo,calor:+calorMotor.toFixed(2),ativas:fumacaAtivas,alav:+alav.toFixed(2)}},forcarFumaca(n=70){if(!ESTQ[tipo])return 0;calorMotor=1;for(let i=0;i<n;i++){emiteFumaca(1);sIdade[(proxS-1)%NS]=Math.random()*.8}const fl=(170+dist/GOAL*190)/18*solo();for(let q=0;q<32;q++)atualizaFumaca(.05,fl);return fumacaAtivas},tema(){return{tipo,tema:TEMA,livre:tematico?temaLivre():null,fases:tematico?fasesTema().length:null,nome:tematico?nomeTema():null}},boto(){salta()},fluidez(n){if(n!==undefined){ajusta(n);teto=n;ultimo=0}return[ajuste,renderer.getPixelRatio()]},toada(){ligaSom();tocaToada()},medir(){const i=renderer.info;i.autoReset=false;i.reset();frame(.001);const r={desenhos:i.render.calls,triangulos:i.render.triangles,pecas:i.memory.geometries};i.autoReset=true;return r},pula:navega,chegar(){end('win')},perder(){end('lose')},ilhaZ(z){ilha.position.z=z},get ilha(){return[ilha.visible,Math.round(ilha.position.z),proxIlha]},tomba(v){if(v!==undefined)E.tomba=v;return E.tomba},colher(n){colhidas=n},porto(i){fase=i;escolhe();passo(2)},nivel,trovao:somTrovao,raio(){flash=1;proxRaio=9},clima(v){chuva=v},add,set(d){dist=d;spawn=99},fim(){chegou=t-9},get state(){return state}};
-window.teste.grafico=()=>({qualidade,nivel:nivelGrafico,pixel:renderer.getPixelRatio(),agua:aguaRes,sombra:sun.shadow.mapSize.x,sombraTipo:'pcf',sombraRaio:sun.shadow.radius,matas:ordemMata.length,lotes:lotesMata.length,lotesSombra:lotesMata.filter(o=>o.castShadow).length,ambiente:!!scene.environment,exposicao:renderer.toneMappingExposure});
+window.teste.grafico=()=>({qualidade,nivel:nivelGrafico,pixel:renderer.getPixelRatio(),agua:aguaRes,sombra:sun.shadow.mapSize.x,sombraTipo:'pcf',sombraRaio:sun.shadow.radius,matas:ordemMata.length,lotes:lotesMata.length,instancias:lotesMata.reduce((n,o)=>n+o.count,0),lotesSombra:lotesMata.filter(o=>o.castShadow).length,ambiente:!!scene.environment,exposicao:renderer.toneMappingExposure});
 window.teste.fundo=()=>fundoS?Math.round(fundoS.n.buffer.duration*10)/10:0;
 window.teste.erros=()=>(window.__erros||[]).slice(0,5);
+/* o que o último quadro mandou para a placa: desenhos e triângulos */
+/* quantos desenhos cada filho da cena custa (mede escondendo um de cada vez) */
+/* malhas desenháveis por faixa de distância da câmera */
+window.teste.longe=()=>{const v=new THREE.Vector3(),faixas={'0-40':0,'40-80':0,'80-120':0,'120+':0},longe=[];let n=0;
+ scene.traverse(o=>{if(!o.isMesh||!o.visible)return;let vis=true;for(let q=o.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)return;
+  if(o.isInstancedMesh&&o.count===0)return;o.getWorldPosition(v);const d=camera.position.distanceTo(v);n++;
+  const k=d<40?'0-40':d<80?'40-80':d<120?'80-120':'120+';faixas[k]++;if(d>120)longe.push(o)});
+ return{n,faixas,niebla:scene.fog?scene.fog.far:null,totalLonge:longe.length,pecas:pecas.length}};
+window.teste.desenhos=()=>{const antes=renderer.info.render.calls,out=[];
+ renderer.info.autoReset=false;
+ for(const o of scene.children){if(!o.visible)continue;o.visible=false;renderer.info.reset();renderer.render(scene,camera);
+  const sem=renderer.info.render.calls;o.visible=true;out.push([(o.type||'?')+':'+o.children.length,sem])}
+ renderer.info.reset();renderer.render(scene,camera);const total=renderer.info.render.calls;renderer.info.autoReset=true;
+ out.sort((a,b)=>a[1]-b[1]);return{total,porGrupo:out.map(([k,sem])=>k+'='+(total-sem))}};
+/* confere que as peças fundidas não perderam geometria */
+window.teste.pecas=()=>{const o=pecasFusao();let v=0;for(const m of o)v+=m.geometry.attributes.position.count;
+ const antes=pecas.reduce((n,q)=>n+(q.geometry.attributes.position.count||0),0);
+ return{malhas:o.length,vertices:v,pecasSoltas:pecas.length,verticesAntes:antes}};
+window.teste.cena=()=>{const r=renderer.info;window.__pecas=pecas.length;let objs=0,vis=0;scene.traverse(o=>{objs++;if(o.visible)vis++});
+ const porFilho=scene.children.map(o=>{let n=0,m=0;o.traverse(q=>{n++;if(q.isMesh&&q.visible)m++});return[o.type+':'+n+'/'+m+'@'+o.position.x.toFixed(0)+','+o.position.y.toFixed(0)+','+o.position.z.toFixed(0)+'#'+Object.keys(o.userData).join('')]});
+ return{desenhos:r.render.calls,triangulos:r.render.triangles,objetos:objs,objetosVisiveis:vis,
+  geometrias:r.memory.geometries,texturas:r.memory.textures,programas:r.programs?r.programs.length:0,matas:lotesMata.length,instancias:lotesMata.reduce((n,o)=>n+o.count,0),porFilho}};
 window.teste.audio=()=>({carimbo:!!bancoExtra.get('carimboMenu'),festa:!!bancoExtra.get('carimboFesta'),paisagem:paisHora||'-',menu:!!menuS,emCurso:!!paisS,extras:crusExtra.size,prontos:bancoExtra.size,voadeira:Math.round(proxVoadeira),quebrado:somQuebrado});
 window.teste.desempenho=()=>{const o=histQ.slice().sort((a,b)=>a-b);return{qualidade,degrau:ajuste,pixel:+renderer.getPixelRatio().toFixed(2),cauda:o.length?Math.round(o[Math.floor(o.length*.95)]):0,media:o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):0,particulas:PESO_PART,sombraCad:cadSombra,bruma:brumas.filter(m=>m.visible).length,sol:!!solGlow.visible}};
 window.teste.fauna=()=>({capivaras:capivaras.length,preguicas:preguicas.length,macacos:macacos.length,ariranhas:ariranhas.length,garacas:garcas.length,araras:araras.length,botos:botos.map(o=>({tipo:o.userData.tipo,modo:o.userData.modo||'-',vis:o.visible}))});

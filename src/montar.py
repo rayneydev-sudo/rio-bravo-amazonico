@@ -1,8 +1,11 @@
 # Gera um único HTML offline. Requer: npm i three esbuild (em .cache/b)
 import subprocess, os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# MONTAR_DEBUG=1 gera um build SEM minificar (nomes legíveis para o perfilador)
+_debug = os.environ.get('MONTAR_DEBUG') == '1'
 js = subprocess.check_output(
-    [f'{root}/.cache/b/node_modules/.bin/esbuild', f'{root}/src/jogo.js', '--bundle', '--minify', '--format=iife', '--define:PREMIUM=false'],
+    [f'{root}/.cache/b/node_modules/.bin/esbuild', f'{root}/src/jogo.js', '--bundle',
+     *([] if _debug else ['--minify']), '--format=iife', '--define:PREMIUM=false'],
     env={**os.environ, 'NODE_PATH': f'{root}/.cache/b/node_modules'}, text=True)
 try:
     import base64 as _b64

@@ -130,6 +130,36 @@ vazamento de objetos na viagem.
 
 Antes do lançamento, o jogo passou por revisão completa (5 temas, menu, ajustes, pausa, vitória/derrota, embarcações-base e temáticas, Premium x normal): **nenhum erro de execução encontrado** — sem erros no console, imagens quebradas ou travamentos. Estatísticas de renderização e memória conferidas em todos os temas; o `montar.py` público do repositório foi corrigido para gerar a versão gratuita corretamente (`PREMIUM=false` fixo, sem arquivo Premium).
 
+## ⚡ Desempenho: o jogo liso em qualquer aparelho
+
+O travamento tinha dono: o quadro custava **três cenas inteiras** (cena, sombra e o
+reflexo da água) e passava de **1.000 desenhos por quadro** — muito acima do que um
+celular fraco aguenta. O trabalho foi cortar isso sem tirar nada da tela.
+
+- **A mata não faz mais trabalho por quadro.** As 540 árvores viraram **31 lotes
+  instanciados** com as matrizes prontas em duas cópias; o quadro só soma um número
+  (o deslocamento do rio) e cada lote descobre por busca binária quantas árvores
+  ainda estão dentro da névoa. O laço que andava por 540 árvores a cada quadro
+  saiu: **24 ms → 2 ms** nessa parte.
+- **O reflexo da água não redesenha o mundo inteiro.** Ele agora pula bichos,
+  obstáculos, fagulhas e o porto distante, e roda a cada 2 quadros (alta), 3 (média)
+  ou 4 (leve). O rio continua espelhado — o passe mais caro do jogo deixou de custar
+  uma cena inteira.
+- **Barcos e obstáculos fundidos.** As ~32 peças soltas do casco (usadas nos
+  recreios que sobem o rio e nos barcos atracados) viram **23 malhas**, uma por
+  material: os vidros continuam soltos para não perder a ordem da transparência.
+  Nenhum vértice se perdeu (147.414 antes e depois).
+- **Bicho longe não é desenhado.** A regra `livre()` agora também corta o que já
+  passou para trás ou está além da névoa, e os bichos da beira não entram na
+  passada de sombra.
+- **Resultado medido** (14 s de partida no perfilador, mesmo cenário):
+  **desenhos por quadro 1.000 → ~150**, trabalho de CPU **-34%**, memória por
+  quadro (coletor de lixo) **-43%**, `setProgram` **-64%**, `projectObject` **-68%**,
+  `renderBufferDirect` **-53%**.
+
+Ferramenta nova no repositório: `ferramentas/perfil.js` (grava um perfil de CPU de
+7 s de jogo) e as sondas `teste.cena()`, `teste.longe()` e `teste.pecas()`.
+
 ## 📱 Android
 
 - `versionCode` **55** · `versionName` **1.0** (normal e Premium).
