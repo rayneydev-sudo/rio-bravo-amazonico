@@ -47,8 +47,7 @@ const tambor=(f,d,pele=.5)=>{const o=buf(d);poe(o,osc(d,t=>f*(1+.7*Math.exp(-t*3
 const casco=v=>{const o=buf(.12);poe(o,madeira(entre(520,780),.1),0,v);poe(o,baque(entre(90,120),.1),0,v*.6);return o};
 
 /* ---------- os sons ---------- */
-export const SONS={
- /* interface */
+export const SONS={ /* interface */
  clique:()=>ajusta(madeira(620,.12),.5),
  /* pegar o prêmio */
  estrela:()=>{const o=buf(.6);[[1046,0],[1318,.06],[1568,.12]].forEach(([f,q])=>poe(o,madeira(f/2,.25),q,.8));poe(o,sino(2093,.45,.35),.12);poe(o,sino(2637,.4,.2),.18);return ajusta(eco(o,.25,.35),.8)},
@@ -170,11 +169,6 @@ export const SONS={
  derrota:(tema)=>{const o=buf(2.4),metal=(f,d,q)=>{const s=buf(d);for(const k of[.996,1.004])poe(s,osc(d,t=>f*k*(1+.012*Math.sin(t*30)),t=>env(t,d,.05,d*.4),'serra'),0,.4);poe(o,filtro(s,'pb',t=>1600-t*700),q)};
   if(tema==='halloween'||tema==='natal'){[440,415,392,311].forEach((f,i)=>poe(o,sino(f,1.1),i*.32,.7))}else{const k=tema==='zumbi'?.6:1;metal(311*k,.34,.1);metal(294*k,.34,.46);metal(277*k,.34,.82);metal(233*k,1.1,1.18)}
   if(tema==='macacos')[0,.35,.7,1.18].forEach(q=>poe(o,tambor(65,.6),q,.8));return ajusta(eco(o,.3,.8),.85)},
- /* percussão da toada */
- surdo:()=>ajusta(tambor(58,.55,.35),.95),
- marcacao:()=>ajusta(tambor(92,.32,.45),.8),
- caixa:()=>{const o=buf(.18);poe(o,filtro(ruido(.18,t=>Math.exp(-t*24)),'pf',2600,.7),0,2);poe(o,tambor(210,.1),0,.4);return ajusta(o,.6)},
- xeque:()=>ajusta(filtro(ruido(.1,t=>env(t,.1,.025,.06)),'pa',5200),.4),
  /* ---------- ambiente: a mata e cada tema ---------- */
  bemtevi:()=>{const o=buf(1.3),pio=(f0,f1,d,q)=>{poe(o,osc(d,t=>f0+(f1-f0)*t/d,t=>env(t,d,.015,d*.35)),q);poe(o,osc(d,t=>(f0+(f1-f0)*t/d)*2,t=>env(t,d,.015)*.18),q)};pio(2100,2500,.16,0);pio(2700,2300,.1,.24);pio(3200,2000,.38,.4);return ajusta(eco(o,.45,.9,2),.45)},
  passaros:()=>{const o=buf(1.8);for(let i=0;i<9;i++){const f=entre(2200,4400),d=entre(.05,.14);poe(o,osc(d,t=>f+900*Math.sin(t*70),t=>env(t,d,.01)),i*.16+entre(0,.07),entre(.3,.8))}return ajusta(eco(o,.45,.8,2),.35)},
@@ -190,7 +184,8 @@ export const SONS={
  macaco:()=>{const o=buf(1.9);for(let i=0;i<4;i++)poe(o,voz(.17,t=>300+i*25+t*700,U,{sopro:.3,at:.02}),i*.24,.7);for(let i=0;i<4;i++)poe(o,voz(.2,t=>620+i*40+260*Math.sin(Math.PI*t/.2),A,{rouco:.15,at:.01}),.98+i*.2,.9);return ajusta(eco(o,.35,.9,1.8),.65)},
  cavalos:()=>{const o=buf(2.6);for(let i=0;i<9;i++)for(const[k,dq]of[[0,0],[1,.09],[2,.16]]){const q=i*.27+dq;poe(o,casco(.4+.6*Math.sin(Math.PI*(i+.5)/9)),q,k===2?1:.7)}
   poe(o,voz(1.1,t=>880-t*420+110*Math.sin(t*42),t=>mescla(I,A,t),{rouco:.12,sopro:.3,at:.04}),.8,.35);return ajusta(eco(o,.3,.7,1.6),.7)},
- guerra:()=>{const o=buf(2.4);[0,.3,.6,.75,.9,1.2,1.5,1.65,1.8].forEach((q,i)=>poe(o,tambor(i%3===0?58:84,.5,.7),q,i%3===0?1:.7));return ajusta(eco(o,.35,.9,1.8),.6)}};
+ guerra:()=>{const o=buf(2.4);[0,.3,.6,.75,.9,1.2,1.5,1.65,1.8].forEach((q,i)=>poe(o,tambor(i%3===0?58:84,.5,.7),q,i%3===0?1:.7));return ajusta(eco(o,.35,.9,1.8),.6)}
+};
 /* ---------- chegadas dramáticas ---------- */
 Object.assign(SONS,{
  sinalizador:()=>{const d=1.8,o=buf(d);poe(o,filtro(ruido(d,t=>env(t,d,.03,1.3)),'pf',t=>1500+t*1700,1.4),0,1.7);poe(o,baque(150,.3),0,.8);return ajusta(eco(o,.3,.6),.65)},
@@ -444,7 +439,6 @@ function paisagem(hora='manha',dur=13){
  }
  return ajusta(laco(o,1.2),.5)}
 export const PAISAGEM={manha:()=>paisagem('manha',13),tarde:()=>paisagem('tarde',13),noite:()=>paisagem('noite',13)};
-export const CARIMBO={menu:()=>carimbo(12,false),festa:()=>carimbo(6,true)};
 
 /* ---------- o rio com vida própria (v1.1) ---------- */
 /* tuiuiú (jaburu): chocalho grave de bico e a batida seca do bico */
