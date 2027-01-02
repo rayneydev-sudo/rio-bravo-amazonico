@@ -207,7 +207,7 @@ export const HISTORIAS={
  natal:{sons:['guizos','hoho'],botao:'🎅 Zarpar com os presentes',
   pro:(d,b)=>['Véspera de Natal. A floresta é fechada demais para o trenó descer.','Lá do alto, Papai Noel procurou quem conhece cada curva do rio…','…e encontrou o '+b+'.','Os presentes caíram na água, mas continuam boiando, à sua espera.','Seis cidades, milhares de crianças na janela.','Comandante '+d+', hoje o Natal vai de barco.','Ho, ho, ho! Boa viagem!'],
   epi:(d,b)=>['O último presente foi entregue antes da meia-noite.','Em cada cidade ribeirinha, uma criança abriu um sorriso.','Sobre o rio, o trenó deu uma volta só para agradecer.','Comandante '+d+', você salvou o Natal do Baixo Amazonas.','E o '+b+' ganhou um lugar na lista dos bons. Feliz Natal!']},
- original:{sons:['surdo','apito'],botao:'⚓ Soltar as amarras',
+ original:{sons:['torcida','apito'],botao:'⚓ Soltar as amarras',
   pro:(d,b)=>['Junho chegou no Baixo Amazonas.','O rio está cheio, e cada porto se enfeita para a festa.','Em Parintins, os tambores já chamam o povo.','Mas sem barco não há festa: é pelo rio que tudo chega.','Seis cidades esperam por gente, encomendas e alegria.','Comandante '+d+', o '+b+' está pronto no trapiche.','Boa viagem!'],
   epi:(d,b)=>['Seis portos. Seis festas. Um só rio.','Em cada trapiche já se conhece o nome '+b+'.','As crianças acenam quando a proa aparece na curva.','Comandante '+d+', o Baixo Amazonas agradece.','O rio nunca é o mesmo duas vezes… até a próxima viagem!']},
  zumbi:{sons:['zumbido','lobo'],botao:'⚓ Assumir o leme',

@@ -2,7 +2,7 @@
    Uso:  node ferramentas/teste-sons.mjs
    Confere, para cada som: é Float32Array, não tem NaN/Inf, não está mudo,
    não estoura e não demora demais para gerar (isso pesa na tela de carregamento). */
-import {SONS, SR, AMBIENTE, PAISAGEM, CARIMBO} from '../src/sons.js';
+import {SONS, SR, AMBIENTE, PAISAGEM} from '../src/sons.js';
 
 const erros = []; let ok = 0, tabela = [];
 const argsDe = {derrota: ['zumbi'], motor: ['barco'], apito: ['lancha']};
@@ -25,7 +25,6 @@ function checa(nome, fn, args = []) {
 
 for (const [k, fn] of Object.entries(SONS)) checa(k, fn, argsDe[k] || []);
 for (const [k, fn] of Object.entries(PAISAGEM)) checa('paisagem:' + k, fn);
-for (const [k, fn] of Object.entries(CARIMBO)) checa('carimbo:' + k, fn);
 for (const [tema, lista] of Object.entries(AMBIENTE))
   for (const n of lista) if (!SONS[n]) erros.push(`AMBIENTE.${tema}: som inexistente "${n}"`);
 
